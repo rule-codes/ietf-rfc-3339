@@ -1,6 +1,6 @@
 # ietf-rfc-3339
 
-Use this package when you read or write Internet timestamps such as `2024-11-22T14:30:00Z`, as found in JSON APIs, logs and feeds. Start from `IETF.RFC.`3339`.DateTime`, which pairs a `Gregorian.DateTime` with an `IETF.RFC.`3339`.Offset`. For week dates, ordinal dates, durations and the other ISO 8601 forms, use swift-iso-8601.
+Use this package when you read or write Internet timestamps such as `2024-11-22T14:30:00Z`, as found in JSON APIs, logs and feeds. Start from `IETF.RFC.`3339`.DateTime`, which pairs a `Gregorian.DateTime` with an `IETF.RFC.`3339`.Offset`. For week dates, ordinal dates, durations and the other ISO 8601 forms, use iso-8601. To convert to or from `` ISO.`8601`.DateTime ``, add `RFC 3339 ISO 8601` with the trait `ISO_8601`; to or from `IETF.RFC.`5322`.DateTime`, add `RFC 3339 RFC 5322` with the trait `RFC_5322`.
 
 ## Laws
 
@@ -13,3 +13,4 @@ Use this package when you read or write Internet timestamps such as `2024-11-22T
 - Printing always gives text that parses again. A year outside 0000 to 9999 is clamped into that range, and an offset beyond 23:59 either way is clamped to `+23:59` or `-23:59`.
 - `IETF.RFC.`3339`.Offset.init(seconds:)` turns zero into `IETF.RFC.`3339`.Offset.utc` and refuses anything beyond 23:59 either way.
 - `IETF.RFC.`3339`.DateTime` encodes as its RFC 3339 string, and decoding parses the string the same way the initializer does.
+- A conversion to ISO 8601 or RFC 5322 keeps the instant and the UTC offset, except that the unknown local offset (-00:00) becomes an offset of zero, and RFC 5322 drops the fraction of a second.
