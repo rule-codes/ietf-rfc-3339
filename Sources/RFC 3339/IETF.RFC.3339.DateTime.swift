@@ -7,19 +7,19 @@ extension IETF.RFC.`3339` {
 
     public struct DateTime: Sendable {
 
-        public let time: Gregorian.DateTime
+        public let time: Calendar.Gregorian.DateTime
 
         public let offset: Offset
 
         public let precision: Int?
 
-        private init(__unchecked: Void, time: Gregorian.DateTime, offset: Offset, precision: Int?) {
+        private init(__unchecked: Void, time: Calendar.Gregorian.DateTime, offset: Offset, precision: Int?) {
             self.time = time
             self.offset = offset
             self.precision = precision
         }
 
-        public init(time: Gregorian.DateTime, offset: Offset = .utc, precision: Int? = nil) {
+        public init(time: Calendar.Gregorian.DateTime, offset: Offset = .utc, precision: Int? = nil) {
             self.init(
                 __unchecked: (),
                 time: time,
@@ -150,9 +150,9 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
             throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
         }
 
-        let time: Gregorian.DateTime
-        do throws(Gregorian.DateTime.Error) {
-            time = try Gregorian.DateTime(
+        let time: Calendar.Gregorian.DateTime
+        do throws(Calendar.Gregorian.DateTime.Error) {
+            time = try Calendar.Gregorian.DateTime(
                 year: year,
                 month: month,
                 day: day,
@@ -237,7 +237,7 @@ extension IETF.RFC.`3339`.DateTime {
 
     private static func appendFraction<Buffer: RangeReplaceableCollection>(
         _ buffer: inout Buffer,
-        time: Gregorian.DateTime,
+        time: Calendar.Gregorian.DateTime,
         precision: Int
     ) where Buffer.Element == Byte {
         guard precision > 0 && precision <= 9 else { return }
@@ -263,7 +263,7 @@ extension IETF.RFC.`3339`.DateTime {
 
     private static func appendFractionIfNonZero<Buffer: RangeReplaceableCollection>(
         _ buffer: inout Buffer,
-        time: Gregorian.DateTime
+        time: Calendar.Gregorian.DateTime
     ) where Buffer.Element == Byte {
         let totalNanos = time.totalNanoseconds
         guard totalNanos > 0 else { return }
@@ -313,7 +313,7 @@ extension IETF.RFC.`3339`.DateTime {
 
     private static func appendFraction<Buffer: RangeReplaceableCollection>(
         _ buffer: inout Buffer,
-        time: Gregorian.DateTime,
+        time: Calendar.Gregorian.DateTime,
         precision: Int
     ) where Buffer.Element == ASCII.Code {
         guard precision > 0 && precision <= 9 else { return }
@@ -339,7 +339,7 @@ extension IETF.RFC.`3339`.DateTime {
 
     private static func appendFractionIfNonZero<Buffer: RangeReplaceableCollection>(
         _ buffer: inout Buffer,
-        time: Gregorian.DateTime
+        time: Calendar.Gregorian.DateTime
     ) where Buffer.Element == ASCII.Code {
         let totalNanos = time.totalNanoseconds
         guard totalNanos > 0 else { return }
@@ -404,16 +404,16 @@ extension IETF.RFC.`3339`.DateTime {
 
         let day = try parseTwoDigits(codes, index: &index)
 
-        let y = Gregorian.Year(year)
-        let m: Gregorian.Month
-        do throws(Gregorian.Month.Error) {
-            m = try Gregorian.Month(month)
+        let y = Calendar.Gregorian.Year(year)
+        let m: Calendar.Gregorian.Month
+        do throws(Calendar.Gregorian.Month.Error) {
+            m = try Calendar.Gregorian.Month(month)
         } catch {
             throw Error.invalidDay("\(day) for month \(month), year \(year)")
         }
 
-        do throws(Gregorian.Month.Day.Error) {
-            _ = try Gregorian.Month.Day(day, in: m, year: y)
+        do throws(Calendar.Gregorian.Month.Day.Error) {
+            _ = try Calendar.Gregorian.Month.Day(day, in: m, year: y)
         } catch {
             throw Error.invalidDay("\(day) for month \(month), year \(year)")
         }

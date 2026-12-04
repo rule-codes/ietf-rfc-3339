@@ -38,8 +38,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Parser", "Serializer"]),
-        .package(url: "https://github.com/rule-codes/calendar", branch: "main"),
-        .package(url: "https://github.com/rule-codes/calendar-gregorian", branch: "main"),
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
     ],
     targets: [
         .target(
@@ -54,7 +53,7 @@ let package = Package(
                 .product(name: "Time", package: "time"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Calendar", package: "calendar"),
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .target(
@@ -64,7 +63,7 @@ let package = Package(
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar", package: "calendar"),
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .target(
@@ -74,7 +73,7 @@ let package = Package(
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar", package: "calendar"),
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .testTarget(
@@ -84,7 +83,7 @@ let package = Package(
                 .target(name: "RFC 3339"),
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "Time", package: "time"),
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .testTarget(
@@ -94,7 +93,7 @@ let package = Package(
                 .target(name: "RFC 3339"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Time", package: "time"),
-                .product(name: "Calendar Gregorian", package: "calendar-gregorian"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .testTarget(

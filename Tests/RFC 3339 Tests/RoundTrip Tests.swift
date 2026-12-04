@@ -119,7 +119,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Round-trip format with explicit precision`() throws {
-            let time = try Gregorian.DateTime(
+            let time = try Calendar.Gregorian.DateTime(
                 year: 2024,
                 month: 1,
                 day: 1,

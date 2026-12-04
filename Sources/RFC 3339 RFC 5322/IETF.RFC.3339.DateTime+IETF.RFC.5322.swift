@@ -31,7 +31,7 @@
             }
 
             self.init(
-                time: Gregorian.DateTime(secondsSinceEpoch: rfc5322.secondsSinceEpoch + offset.seconds),
+                time: Calendar.Gregorian.DateTime(secondsSinceEpoch: rfc5322.secondsSinceEpoch + offset.seconds),
                 offset: offset
             )
         }

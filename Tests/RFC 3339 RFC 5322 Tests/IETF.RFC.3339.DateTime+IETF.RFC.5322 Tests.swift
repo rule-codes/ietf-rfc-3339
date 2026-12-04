@@ -11,7 +11,7 @@
     struct `RFC 3339 RFC 5322 Tests` {
         @Test
         func `convert RFC3339 To RFC5322`() throws {
-            let time = try Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)
+            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)
@@ -22,7 +22,7 @@
 
         @Test
         func `convert RFC3339 To RFC5322 Loses Sub Second Precision`() throws {
-            let time = try Gregorian.DateTime(
+            let time = try Calendar.Gregorian.DateTime(
                 year: 2024,
                 month: 1,
                 day: 15,
@@ -82,7 +82,7 @@
 
         @Test
         func `unknown Local Offset Becomes Zero In RFC 5322`() throws {
-            let time = try Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
+            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)
