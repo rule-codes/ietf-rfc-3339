@@ -1,4 +1,4 @@
-import RFC_3339
+import IETF_RFC_3339
 import Testing
 
 extension `IETF.RFC.3339.Offset Tests`.Test {

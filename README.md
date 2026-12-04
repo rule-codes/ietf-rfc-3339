@@ -1,6 +1,6 @@
 # ietf-rfc-3339
 
-Use this package when you read or write Internet timestamps such as `2024-11-22T14:30:00Z`, as found in JSON APIs, logs and feeds. Start from `IETF.RFC.`3339`.DateTime`, which pairs a `Gregorian.DateTime` with an `IETF.RFC.`3339`.Offset`. For week dates, ordinal dates, durations and the other ISO 8601 forms, use iso-8601. To convert to or from `` ISO.`8601`.DateTime ``, add `RFC 3339 ISO 8601` with the trait `ISO_8601`; to or from `IETF.RFC.`5322`.DateTime`, add `RFC 3339 RFC 5322` with the trait `RFC_5322`.
+Use this package when you read or write Internet timestamps such as `2024-11-22T14:30:00Z`, as found in JSON APIs, logs and feeds. Start from `IETF.RFC.`3339`.DateTime`, which pairs a `Gregorian.DateTime` with an `IETF.RFC.`3339`.Offset`. For week dates, ordinal dates, durations and the other ISO 8601 forms, use iso-8601. To convert to or from `` ISO.`8601`.DateTime ``, add `IETF RFC 3339 ISO 8601` with the trait `ISO_8601`; to or from `IETF.RFC.`5322`.DateTime`, add `IETF RFC 3339 RFC 5322` with the trait `RFC_5322`.
 
 ## Laws
 

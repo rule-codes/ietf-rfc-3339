@@ -1,14 +1,14 @@
 #if RFC_5322
     import Calendar_Gregorian
-    import RFC_3339
+    import IETF_RFC_3339
     import RFC_5322
     import Testing
     import Time
 
-    @testable import RFC_3339_RFC_5322
+    @testable import IETF_RFC_3339_RFC_5322
 
     @Suite
-    struct `RFC 3339 RFC 5322 Tests` {
+    struct `IETF.RFC.3339.DateTime+IETF.RFC.5322 Tests` {
         @Test
         func `convert RFC3339 To RFC5322`() throws {
             let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)

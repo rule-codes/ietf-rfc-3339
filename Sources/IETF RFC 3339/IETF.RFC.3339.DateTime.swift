@@ -19,13 +19,25 @@ extension IETF.RFC.`3339` {
             self.precision = precision
         }
 
-        public init(time: Calendar.Gregorian.DateTime, offset: Offset = .utc, precision: Int? = nil) {
+        /// A date-time with `precision` fractional-second digits, at most 9; nil writes the
+        /// fraction only when it is not zero.
+        public init(time: Calendar.Gregorian.DateTime, offset: Offset = .utc, precision: Cardinal? = nil) {
             self.init(
                 __unchecked: (),
                 time: time,
                 offset: offset,
-                precision: precision.map { min(max($0, 0), 9) }
+                precision: precision.map { Int(bitPattern: Swift.min($0, 9)) }
             )
+        }
+
+        @available(
+            *,
+            deprecated,
+            message: "rewrite: init(time: $0, offset: $1, precision: $2.map(UInt.init(clamping:)).map(Cardinal.init))"
+        )
+        @_disfavoredOverload
+        public init(time: Calendar.Gregorian.DateTime, offset: Offset = .utc, precision: Int? = nil) {
+            self.init(time: time, offset: offset, precision: precision.map(UInt.init(clamping:)).map(Cardinal.init))
         }
     }
 }
@@ -40,9 +52,9 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
     ) where Buffer.Element == ASCII.Code {
         let time = value.time
 
-        appendYear(&buffer, time.year.rawValue)
+        appendYear(&buffer, Int(time.year))
         buffer.append(ASCII.Code.hyphen)
-        appendTwoDigits(&buffer, time.month.rawValue)
+        appendTwoDigits(&buffer, Int(time.month))
         buffer.append(ASCII.Code.hyphen)
         appendTwoDigits(&buffer, time.day.rawValue)
 
@@ -76,9 +88,9 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
     ) where Buffer.Element == Byte {
         let time = dateTime.time
 
-        appendYear(&buffer, time.year.rawValue)
+        appendYear(&buffer, Int(time.year))
         buffer.append(ASCII.Code.hyphen.byte)
-        appendTwoDigits(&buffer, time.month.rawValue)
+        appendTwoDigits(&buffer, Int(time.month))
         buffer.append(ASCII.Code.hyphen.byte)
         appendTwoDigits(&buffer, time.day.rawValue)
 
