@@ -30,7 +30,7 @@ extension IETF.RFC.`3339`.TimeWrapper {
     @available(
         *,
         deprecated,
-        message: "rewrite: format(offset: $0, precision: $1.map(UInt.init(clamping:)).map(Cardinal.init))"
+        message: "rewrite: format(offset: $0, precision: Cardinal(UInt(clamping: $1)))"
     )
     @_disfavoredOverload
     public func format(offset: IETF.RFC.`3339`.Offset = .utc, precision: Int? = nil) -> String {

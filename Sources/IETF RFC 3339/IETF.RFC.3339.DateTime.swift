@@ -33,7 +33,7 @@ extension IETF.RFC.`3339` {
         @available(
             *,
             deprecated,
-            message: "rewrite: init(time: $0, offset: $1, precision: $2.map(UInt.init(clamping:)).map(Cardinal.init))"
+            message: "rewrite: .init(time: $0, offset: $1, precision: Cardinal(UInt(clamping: $2)))"
         )
         @_disfavoredOverload
         public init(time: Calendar.Gregorian.DateTime, offset: Offset = .utc, precision: Int? = nil) {
