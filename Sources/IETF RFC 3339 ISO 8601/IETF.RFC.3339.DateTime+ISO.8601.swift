@@ -43,7 +43,7 @@
                 nanosecondFraction: iso8601.instant.nanoseconds
             )
 
-            self.init(time: Calendar.Gregorian.DateTime(local), offset: offset)
+            self.init(time: Calendar.Gregorian.Moment(local), offset: offset)
         }
     }
 #endif

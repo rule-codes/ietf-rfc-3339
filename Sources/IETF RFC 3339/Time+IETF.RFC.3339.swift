@@ -5,15 +5,15 @@ public import Calendar_Gregorian
 extension IETF.RFC.`3339` {
 
     public struct TimeWrapper {
-        public let value: Calendar.Gregorian.DateTime
+        public let value: Calendar.Gregorian.Moment
 
-        internal init(_ value: Calendar.Gregorian.DateTime) {
+        internal init(_ value: Calendar.Gregorian.Moment) {
             self.value = value
         }
     }
 }
 
-extension Calendar::DateTime where Date == Calendar.Gregorian.Date {
+extension Calendar.Moment where Date == Calendar.Gregorian.Date {
 
     public var rfc3339: IETF.RFC.`3339`.TimeWrapper {
         IETF.RFC.`3339`.TimeWrapper(self)

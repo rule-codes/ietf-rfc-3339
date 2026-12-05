@@ -1,7 +1,7 @@
 #if RFC_5322
     import Calendar_Gregorian
     import IETF_RFC_3339
-    import RFC_5322
+    import IETF_RFC_5322
     import Testing
     import Time
 
@@ -11,18 +11,18 @@
     struct `IETF.RFC.3339.DateTime+IETF.RFC.5322 Tests` {
         @Test
         func `convert RFC3339 To RFC5322`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)
+            let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)
 
-            #expect(rfc5322.secondsSinceEpoch == time.secondsSinceEpoch)
+            #expect(rfc5322.secondsSinceEpoch == time.seconds)
             #expect(rfc5322.timezoneOffsetSeconds == 0)
         }
 
         @Test
         func `convert RFC3339 To RFC5322 Loses Sub Second Precision`() throws {
-            let time = try Calendar.Gregorian.DateTime(
+            let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 1,
                 day: 15,
@@ -37,7 +37,7 @@
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)
 
-            #expect(rfc5322.secondsSinceEpoch == time.secondsSinceEpoch)
+            #expect(rfc5322.secondsSinceEpoch == time.seconds)
         }
 
         @Test
@@ -49,7 +49,7 @@
 
             let rfc3339 = IETF.RFC.`3339`.DateTime(rfc5322)
 
-            #expect(rfc3339.time.secondsSinceEpoch == 1_705_324_245)
+            #expect(rfc3339.time.seconds == 1_705_324_245)
             #expect(rfc3339.offset == .utc)
             #expect(rfc3339.time.totalNanoseconds == 0)
         }
@@ -82,7 +82,7 @@
 
         @Test
         func `unknown Local Offset Becomes Zero In RFC 5322`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
+            let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)

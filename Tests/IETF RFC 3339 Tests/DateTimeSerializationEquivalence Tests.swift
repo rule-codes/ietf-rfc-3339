@@ -10,7 +10,7 @@ extension `IETF.RFC.3339.DateTime Tests` {
         @Test
         func `ASCII verb output equals Binary witness output`() throws {
 
-            let time = try Calendar.Gregorian.DateTime(
+            let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 11,
                 day: 22,
@@ -37,7 +37,7 @@ extension `IETF.RFC.3339.DateTime Tests` {
         @Test
         func `ASCII verb output equals Binary witness output with explicit precision`() throws {
 
-            let time = try Calendar.Gregorian.DateTime(
+            let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 1,
                 day: 1,

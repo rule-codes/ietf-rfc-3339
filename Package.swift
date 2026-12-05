@@ -72,7 +72,7 @@ let package = Package(
             name: "IETF RFC 3339 RFC 5322",
             dependencies: [
                 .target(name: "IETF RFC 3339"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar", package: "calendar"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
@@ -93,7 +93,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 3339 RFC 5322"),
                 .target(name: "IETF RFC 3339"),
-                .product(name: "RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
             ]

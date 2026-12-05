@@ -28,7 +28,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Format year 0000`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 0, month: 1, day: 1, hour: 0, minute: 0, second: 0)
+            let time = try Calendar.Gregorian.Moment(year: 0, month: 1, day: 1, hour: 0, minute: 0, second: 0)
             let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
             let formatted = String(dateTime)
 
@@ -37,7 +37,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Format year 9999`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 9999, month: 12, day: 31, hour: 23, minute: 59, second: 59)
+            let time = try Calendar.Gregorian.Moment(year: 9999, month: 12, day: 31, hour: 23, minute: 59, second: 59)
             let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
             let formatted = String(dateTime)
 
@@ -75,8 +75,8 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Leap second cannot be built to format`() {
-            #expect(throws: Calendar.Gregorian.DateTime.Error.secondOutOfRange(60)) {
-                try Calendar.Gregorian.DateTime(year: 2015, month: 6, day: 30, hour: 23, minute: 59, second: 60)
+            #expect(throws: Calendar.Gregorian.Moment.Error.secondOutOfRange(60)) {
+                try Calendar.Gregorian.Moment(year: 2015, month: 6, day: 30, hour: 23, minute: 59, second: 60)
             }
         }
     }
@@ -101,7 +101,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Format maximum positive offset`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
+            let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
             let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: 86340))
             let formatted = String(dateTime)
 
@@ -110,7 +110,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Format maximum negative offset`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
+            let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
             let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -86340))
             let formatted = String(dateTime)
 
@@ -170,7 +170,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Format precision 0 omits decimal point`() throws {
-            let time = try Calendar.Gregorian.DateTime(
+            let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 1,
                 day: 1,
@@ -188,7 +188,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
 
         @Test
         func `Format precision 9 (nanoseconds)`() throws {
-            let time = try Calendar.Gregorian.DateTime(
+            let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 1,
                 day: 1,

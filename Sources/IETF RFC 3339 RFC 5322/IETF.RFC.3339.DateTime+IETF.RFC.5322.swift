@@ -2,7 +2,7 @@
     import Calendar
     import Calendar_Gregorian
     public import IETF_RFC_3339
-    public import RFC_5322
+    public import IETF_RFC_5322
     import Time
 
     extension IETF.RFC.`5322`.DateTime {
@@ -31,7 +31,7 @@
             }
 
             self.init(
-                time: Calendar.Gregorian.DateTime(secondsSinceEpoch: rfc5322.secondsSinceEpoch + offset.seconds),
+                time: Calendar.Gregorian.Moment(secondsSinceEpoch: rfc5322.secondsSinceEpoch + offset.seconds),
                 offset: offset
             )
         }

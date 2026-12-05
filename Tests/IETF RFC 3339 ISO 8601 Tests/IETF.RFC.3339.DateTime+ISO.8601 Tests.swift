@@ -11,7 +11,7 @@
     struct `IETF.RFC.3339.DateTime+ISO.8601 Tests` {
         @Test
         func `convert RFC3339 To ISO8601`() throws {
-            let time = try Calendar.Gregorian.DateTime(
+            let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 1,
                 day: 15,
@@ -43,7 +43,7 @@
 
         @Test
         func `convert RFC3339 With Timezone To ISO8601`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 0)
+            let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 0)
             let offset = try IETF.RFC.`3339`.Offset(seconds: 19800)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: offset)
 
@@ -69,7 +69,7 @@
 
             #expect(
                 rfc3339.time
-                    == (try Calendar.Gregorian.DateTime(
+                    == (try Calendar.Gregorian.Moment(
                         year: 2024,
                         month: 1,
                         day: 15,
@@ -104,7 +104,7 @@
 
         @Test
         func `round Trip RFC3339 To ISO8601`() throws {
-            let time = try Calendar.Gregorian.DateTime(
+            let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 1,
                 day: 15,
@@ -127,7 +127,7 @@
 
         @Test
         func `unknown Local Offset Handling`() throws {
-            let time = try Calendar.Gregorian.DateTime(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
+            let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
 
             let iso8601 = try ISO.`8601`.DateTime(rfc3339)
