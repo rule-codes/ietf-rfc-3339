@@ -563,7 +563,7 @@ extension IETF.RFC.`3339`.DateTime {
     }
 
     private static func digitValue(_ code: ASCII.Code) -> Int? {
-        code.digitValue.map(Int.init)
+        ASCII.Decimal.value(code).map(Int.init)
     }
 
     private static func expect(

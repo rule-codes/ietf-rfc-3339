@@ -9,7 +9,7 @@
 
         public init(_ rfc3339: IETF.RFC.`3339`.DateTime) {
             self.init(
-                secondsSinceEpoch: Int(Time.Instant(rfc3339).secondsSinceUnixEpoch),
+                secondsSinceEpoch: Int(Time.Instant(rfc3339).seconds),
                 timezoneOffsetSeconds: rfc3339.offset.seconds
             )
         }

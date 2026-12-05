@@ -39,8 +39,8 @@
 
             let local = Time.Instant(
                 _unchecked: (),
-                secondsSinceUnixEpoch: iso8601.instant.secondsSinceUnixEpoch + Int64(offset.seconds),
-                nanosecondFraction: iso8601.instant.nanosecondFraction
+                secondsSinceUnixEpoch: iso8601.instant.seconds + Int64(offset.seconds),
+                nanosecondFraction: iso8601.instant.nanoseconds
             )
 
             self.init(time: Calendar.Gregorian.DateTime(local), offset: offset)

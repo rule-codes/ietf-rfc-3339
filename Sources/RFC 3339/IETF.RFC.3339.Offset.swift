@@ -219,7 +219,7 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
     }
 
     private static func digitValue(_ code: ASCII.Code) -> Int? {
-        code.digitValue.map(Int.init)
+        ASCII.Decimal.value(code).map(Int.init)
     }
 
     private static func appendTwoDigits<Buffer: RangeReplaceableCollection>(
