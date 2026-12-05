@@ -2,7 +2,7 @@
     import Calendar
     import Calendar_Gregorian
     public import ISO_8601
-    public import RFC_3339
+    public import IETF_RFC_3339
     import Time
 
     extension ISO.`8601`.DateTime {

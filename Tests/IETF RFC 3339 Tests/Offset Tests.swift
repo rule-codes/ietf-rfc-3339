@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_3339
+@testable import IETF_RFC_3339
 
 enum `IETF.RFC.3339.Offset Tests` {}
 

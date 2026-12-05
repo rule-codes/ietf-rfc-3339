@@ -1,7 +1,7 @@
 import Binary
 import Testing
 
-@testable import RFC_3339
+@testable import IETF_RFC_3339
 
 extension `IETF.RFC.3339.DateTime Tests`.Test {
     @Suite
@@ -102,7 +102,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
                 nanosecond: 789
             )
 
-            let testCases: [(precision: Int, expected: String)] = [
+            let testCases: [(precision: Cardinal, expected: String)] = [
                 (0, "2024-01-01T00:00:00Z"),
                 (1, "2024-01-01T00:00:00.1Z"),
                 (2, "2024-01-01T00:00:00.12Z"),

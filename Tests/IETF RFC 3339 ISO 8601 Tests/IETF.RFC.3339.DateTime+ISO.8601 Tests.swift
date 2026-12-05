@@ -1,14 +1,14 @@
 #if ISO_8601
     import Calendar_Gregorian
+    import IETF_RFC_3339
     import ISO_8601
-    import RFC_3339
     import Testing
     import Time
 
-    @testable import RFC_3339_ISO_8601
+    @testable import IETF_RFC_3339_ISO_8601
 
     @Suite
-    struct `RFC 3339 ISO 8601 Tests` {
+    struct `IETF.RFC.3339.DateTime+ISO.8601 Tests` {
         @Test
         func `convert RFC3339 To ISO8601`() throws {
             let time = try Calendar.Gregorian.DateTime(

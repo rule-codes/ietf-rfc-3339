@@ -32,16 +32,11 @@ extension IETF.RFC.`3339`.Offset {
 
 extension IETF.RFC.`3339`.Offset {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
-
-        case empty
-
-        case invalidFormat(_ value: String)
-
-        case offsetOutOfRange(_ seconds: Int)
-    }
-
-    public init(seconds: Int) throws(Error) {
+    /// An offset of `seconds` east of UTC, negative for west, within ±23:59.
+    ///
+    /// A value outside `Int` is clamped to `Int`, so it throws `offsetOutOfRange`.
+    public init(seconds: some BinaryInteger) throws(Error) {
+        let seconds = Int(clamping: seconds)
         let maxOffset = 23 * 3600 + 59 * 60
         guard seconds >= -maxOffset && seconds <= maxOffset else {
             throw Error.offsetOutOfRange(seconds)
@@ -53,21 +48,6 @@ extension IETF.RFC.`3339`.Offset {
             } else {
                 .offset(seconds: seconds)
             }
-    }
-}
-
-extension IETF.RFC.`3339`.Offset.Error: CustomStringConvertible {
-    public var description: String {
-        switch self {
-        case .empty:
-            return "Offset cannot be empty"
-
-        case .invalidFormat(let value):
-            return "Invalid offset format: '\(value)'"
-
-        case .offsetOutOfRange(let seconds):
-            return "Offset \(seconds) seconds is out of range (±23:59)"
-        }
     }
 }
 

@@ -1,7 +1,7 @@
 import Binary
 import Testing
 
-@testable import RFC_3339
+@testable import IETF_RFC_3339
 
 extension `IETF.RFC.3339.Offset Tests`.Test {
     @Suite
@@ -66,23 +66,6 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             let dt = IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: 15)
             let wire = String(dt)
             #expect(wire == "2024-11-22T14:30:00.123456789Z")
-            _ = try IETF.RFC.`3339`.DateTime(wire)
-        }
-
-        @Test
-        func `Negative precision clamps to zero fractional digits`() throws {
-            let time = try Calendar.Gregorian.DateTime(
-                year: 2024,
-                month: 11,
-                day: 22,
-                hour: 14,
-                minute: 30,
-                second: 0,
-                millisecond: 123
-            )
-            let dt = IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: -3)
-            let wire = String(dt)
-            #expect(wire == "2024-11-22T14:30:00Z")
             _ = try IETF.RFC.`3339`.DateTime(wire)
         }
 

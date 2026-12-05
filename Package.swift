@@ -12,9 +12,9 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "RFC 3339", targets: ["RFC 3339"]),
-        .library(name: "RFC 3339 ISO 8601", targets: ["RFC 3339 ISO 8601"]),
-        .library(name: "RFC 3339 RFC 5322", targets: ["RFC 3339 RFC 5322"]),
+        .library(name: "IETF RFC 3339", targets: ["IETF RFC 3339"]),
+        .library(name: "IETF RFC 3339 ISO 8601", targets: ["IETF RFC 3339 ISO 8601"]),
+        .library(name: "IETF RFC 3339 RFC 5322", targets: ["IETF RFC 3339 RFC 5322"]),
     ],
     traits: [
         .trait(name: "ISO_8601", description: "Conversions between RFC 3339 and ISO 8601 date-times"),
@@ -39,10 +39,11 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: ["Gregorian"]),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
     ],
     targets: [
         .target(
-            name: "RFC 3339",
+            name: "IETF RFC 3339",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(
@@ -54,12 +55,13 @@ let package = Package(
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Calendar", package: "calendar"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
+                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .target(
-            name: "RFC 3339 ISO 8601",
+            name: "IETF RFC 3339 ISO 8601",
             dependencies: [
-                .target(name: "RFC 3339"),
+                .target(name: "IETF RFC 3339"),
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar", package: "calendar"),
@@ -67,9 +69,9 @@ let package = Package(
             ]
         ),
         .target(
-            name: "RFC 3339 RFC 5322",
+            name: "IETF RFC 3339 RFC 5322",
             dependencies: [
-                .target(name: "RFC 3339"),
+                .target(name: "IETF RFC 3339"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar", package: "calendar"),
@@ -77,29 +79,29 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "RFC 3339 ISO 8601 Tests",
+            name: "IETF RFC 3339 ISO 8601 Tests",
             dependencies: [
-                .target(name: "RFC 3339 ISO 8601"),
-                .target(name: "RFC 3339"),
+                .target(name: "IETF RFC 3339 ISO 8601"),
+                .target(name: "IETF RFC 3339"),
                 .product(name: "ISO 8601", package: "iso-8601"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .testTarget(
-            name: "RFC 3339 RFC 5322 Tests",
+            name: "IETF RFC 3339 RFC 5322 Tests",
             dependencies: [
-                .target(name: "RFC 3339 RFC 5322"),
-                .target(name: "RFC 3339"),
+                .target(name: "IETF RFC 3339 RFC 5322"),
+                .target(name: "IETF RFC 3339"),
                 .product(name: "RFC 5322", package: "ietf-rfc-5322"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
             ]
         ),
         .testTarget(
-            name: "RFC 3339 Tests",
+            name: "IETF RFC 3339 Tests",
             dependencies: [
-                .target(name: "RFC 3339"),
+                .target(name: "IETF RFC 3339"),
                 .product(name: "Binary", package: "binary"),
             ]
         ),
