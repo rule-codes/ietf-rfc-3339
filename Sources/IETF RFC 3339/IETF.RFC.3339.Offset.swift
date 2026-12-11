@@ -32,9 +32,6 @@ extension IETF.RFC.`3339`.Offset {
 
 extension IETF.RFC.`3339`.Offset {
 
-    /// An offset of `seconds` east of UTC, negative for west, within ±23:59.
-    ///
-    /// A value outside `Int` is clamped to `Int`, so it throws `offsetOutOfRange`.
     public init(seconds: some BinaryInteger) throws(Error) {
         let seconds = Int(clamping: seconds)
         let maxOffset = 23 * 3600 + 59 * 60

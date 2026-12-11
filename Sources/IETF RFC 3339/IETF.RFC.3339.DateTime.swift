@@ -19,8 +19,6 @@ extension IETF.RFC.`3339` {
             self.precision = precision
         }
 
-        /// A date-time with `precision` fractional-second digits, at most 9; nil writes the
-        /// fraction only when it is not zero.
         public init(time: Calendar.Gregorian.Moment, offset: Offset = .utc, precision: Cardinal? = nil) {
             self.init(
                 __unchecked: (),
@@ -56,7 +54,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
         buffer.append(ASCII.Code.hyphen)
         appendTwoDigits(&buffer, Int(time.month))
         buffer.append(ASCII.Code.hyphen)
-        appendTwoDigits(&buffer, time.day.rawValue)
+        appendTwoDigits(&buffer, Int(time.day))
 
         buffer.append(ASCII.Code.T)
 
@@ -92,7 +90,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
         buffer.append(ASCII.Code.hyphen.byte)
         appendTwoDigits(&buffer, Int(time.month))
         buffer.append(ASCII.Code.hyphen.byte)
-        appendTwoDigits(&buffer, time.day.rawValue)
+        appendTwoDigits(&buffer, Int(time.day))
 
         buffer.append(ASCII.Code.T.byte)
 
