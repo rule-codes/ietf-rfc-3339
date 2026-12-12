@@ -113,7 +113,10 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
 extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        guard string.utf8.count >= 20 else {
+            throw Error.invalidFormat(String(string))
+        }
+        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
@@ -188,6 +191,9 @@ extension IETF.RFC.`3339`.DateTime: Swift::RawRepresentable {
     }
 
     public init?(rawValue: String) {
+        guard rawValue.utf8.count >= 20 else {
+            return nil
+        }
         do throws(Error) {
             try self.init(rawValue)
         } catch {

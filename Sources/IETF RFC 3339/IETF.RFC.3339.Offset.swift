@@ -59,7 +59,10 @@ extension IETF.RFC.`3339`.Offset: ASCII.Serializable, Binary.Serializable {
             buffer.append(ASCII.Code.Z)
 
         case .unknownLocalOffset:
-            buffer.append(contentsOf: "-00:00".utf8.map { ASCII.Code(unchecked: Byte($0)) })
+            buffer.append(ASCII.Code.hyphen)
+            appendTwoDigits(&buffer, 0)
+            buffer.append(ASCII.Code.colon)
+            appendTwoDigits(&buffer, 0)
 
         case .offset(let seconds):
 
@@ -94,7 +97,10 @@ extension IETF.RFC.`3339`.Offset: ASCII.Serializable, Binary.Serializable {
             buffer.append(ASCII.Code.Z.byte)
 
         case .unknownLocalOffset:
-            buffer.append(contentsOf: [Byte](utf8: "-00:00"))
+            buffer.append(ASCII.Code.hyphen.byte)
+            appendTwoDigits(&buffer, 0)
+            buffer.append(ASCII.Code.colon.byte)
+            appendTwoDigits(&buffer, 0)
 
         case .offset(let seconds):
 
@@ -115,84 +121,106 @@ extension IETF.RFC.`3339`.Offset: ASCII.Serializable, Binary.Serializable {
         _ buffer: inout Buffer,
         _ value: Int
     ) where Buffer.Element == ASCII.Code {
-        if value < 10 {
-            buffer.append(ASCII.Code.`0`)
-        }
-        buffer.append(contentsOf: String(value).utf8.map { ASCII.Code(unchecked: Byte($0)) })
+        buffer.append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value / 10))))
+        buffer.append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value % 10))))
     }
 }
 
 extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
 
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.map(Byte.init(bitPattern:)))
+        switch Self.parse(string.utf8.lazy.map(Byte.init(bitPattern:))) {
+        case .success(let offset): self = offset
+        case .failure(let mismatch): throw mismatch.error(String(string))
+        }
     }
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        guard !bytes.isEmpty else {
-            throw Error.empty
+        switch Self.parse(bytes) {
+        case .success(let offset): self = offset
+        case .failure(let mismatch): throw mismatch.error(String(decoding: bytes, as: UTF8.self))
+        }
+    }
+
+    fileprivate enum Mismatch: Swift::Error {
+        case empty
+        case invalidFormat
+        case offsetOutOfRange(Int)
+    }
+
+    private static func parse<Bytes: Swift::Collection>(_ bytes: Bytes) -> Result<Self, Mismatch>
+    where Bytes.Element == Byte {
+        var count = 0
+        var codes: (ASCII.Code, ASCII.Code, ASCII.Code, ASCII.Code, ASCII.Code, ASCII.Code) = (.Z, .Z, .Z, .Z, .Z, .Z)
+        for byte in bytes {
+            let code: ASCII.Code
+            do throws(ASCII.Code.Error) {
+                code = try ASCII.Code(byte)
+            } catch {
+                return .failure(.invalidFormat)
+            }
+            switch count {
+            case 0: codes.0 = code
+            case 1: codes.1 = code
+            case 2: codes.2 = code
+            case 3: codes.3 = code
+            case 4: codes.4 = code
+            case 5: codes.5 = code
+            default: break
+            }
+            count += 1
         }
 
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            arr = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
-        } catch {
-            throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
+        guard count > 0 else {
+            return .failure(.empty)
         }
 
-        if arr.count == 1 && (arr[0] == ASCII.Code.Z || arr[0] == ASCII.Code.z) {
-            self = .utc
-            return
+        if count == 1 && (codes.0 == ASCII.Code.Z || codes.0 == ASCII.Code.z) {
+            return .success(.utc)
         }
 
-        guard arr.count >= 6 else {
-            throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
+        guard count >= 6 else {
+            return .failure(.invalidFormat)
         }
 
         let sign: Int
-        if arr[0] == ASCII.Code.plus {
+        if codes.0 == ASCII.Code.plus {
             sign = 1
-        } else if arr[0] == ASCII.Code.hyphen {
+        } else if codes.0 == ASCII.Code.hyphen {
             sign = -1
         } else {
-            throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
+            return .failure(.invalidFormat)
         }
 
-        guard let h1 = Self.digitValue(arr[1]),
-            let h2 = Self.digitValue(arr[2]),
-            arr[3] == ASCII.Code.colon,
-            let m1 = Self.digitValue(arr[4]),
-            let m2 = Self.digitValue(arr[5])
+        guard let h1 = Self.digitValue(codes.1),
+            let h2 = Self.digitValue(codes.2),
+            codes.3 == ASCII.Code.colon,
+            let m1 = Self.digitValue(codes.4),
+            let m2 = Self.digitValue(codes.5)
         else {
-            throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
+            return .failure(.invalidFormat)
         }
 
         let hours = h1 * 10 + h2
         let minutes = m1 * 10 + m2
 
         guard hours <= 23 && minutes <= 59 else {
-            throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
+            return .failure(.invalidFormat)
         }
 
         let offsetSeconds = sign * (hours * 3600 + minutes * 60)
 
         if offsetSeconds == 0 {
-            self =
-                if sign == -1 {
-                    .unknownLocalOffset
-                } else {
-                    .utc
-                }
-            return
+            return .success(sign == -1 ? .unknownLocalOffset : .utc)
         }
 
         let maxOffset = 23 * 3600 + 59 * 60
         guard offsetSeconds >= -maxOffset && offsetSeconds <= maxOffset else {
-            throw Error.offsetOutOfRange(offsetSeconds)
+            return .failure(.offsetOutOfRange(offsetSeconds))
         }
 
-        self = .offset(seconds: offsetSeconds)
+        return .success(.offset(seconds: offsetSeconds))
     }
 
     private static func digitValue(_ code: ASCII.Code) -> Int? {
@@ -203,31 +231,65 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
         _ buffer: inout Buffer,
         _ value: Int
     ) where Buffer.Element == Byte {
-        if value < 10 {
-            buffer.append(ASCII.Code.`0`.byte)
-        }
-        buffer.append(contentsOf: [Byte](utf8: String(value)))
+        buffer.append(Byte(0x30 + UInt8(value / 10)))
+        buffer.append(Byte(0x30 + UInt8(value % 10)))
     }
 }
 
 extension IETF.RFC.`3339`.Offset: Swift::RawRepresentable {
 
     public var rawValue: String {
-        String(decoding: serialized, as: UTF8.self)
+        text
     }
 
     public init?(rawValue: String) {
-        do throws(Error) {
-            try self.init(rawValue)
-        } catch {
+        guard case .success(let offset) = Self.parse(rawValue.utf8.lazy.map(Byte.init(bitPattern:))) else {
             return nil
         }
+        self = offset
     }
 }
 
 extension IETF.RFC.`3339`.Offset: CustomStringConvertible {
 
     public var description: String {
-        String(decoding: serialized, as: UTF8.self)
+        text
+    }
+}
+
+extension IETF.RFC.`3339`.Offset {
+
+    private var text: String {
+        switch self {
+        case .utc:
+            return "Z"
+
+        case .unknownLocalOffset:
+            return "-00:00"
+
+        case .offset(let seconds):
+            let clamped = min(max(seconds, -Self.maxOffsetSeconds), Self.maxOffsetSeconds)
+            let absSeconds = abs(clamped)
+            let hours = absSeconds / 3600
+            let minutes = (absSeconds % 3600) / 60
+            var text = clamped >= 0 ? "+" : "-"
+            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + hours / 10)))
+            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + hours % 10)))
+            text += ":"
+            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + minutes / 10)))
+            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + minutes % 10)))
+            return text
+        }
+    }
+}
+
+extension IETF.RFC.`3339`.Offset.Mismatch {
+
+    fileprivate func error(_ text: String) -> IETF.RFC.`3339`.Offset.Error {
+        switch self {
+        case .empty: .empty
+        case .invalidFormat: .invalidFormat(text)
+        case .offsetOutOfRange(let seconds): .offsetOutOfRange(seconds)
+        }
     }
 }

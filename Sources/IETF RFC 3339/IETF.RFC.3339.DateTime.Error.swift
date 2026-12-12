@@ -28,34 +28,43 @@ extension IETF.RFC.`3339`.DateTime.Error: CustomStringConvertible {
     public var description: String {
         switch self {
         case .invalidFormat(let value):
-            return "Invalid RFC 3339 format: '\(value)'"
+            return Self.message("Invalid RFC 3339 format: '", value, "'")
 
         case .invalidYear(let value):
-            return "Invalid year: '\(value)'"
+            return Self.message("Invalid year: '", value, "'")
 
         case .invalidMonth(let value):
-            return "Invalid month: '\(value)' (must be 01-12)"
+            return Self.message("Invalid month: '", value, "' (must be 01-12)")
 
         case .invalidDay(let value):
-            return "Invalid day: '\(value)'"
+            return Self.message("Invalid day: '", value, "'")
 
         case .invalidHour(let value):
-            return "Invalid hour: '\(value)' (must be 00-23)"
+            return Self.message("Invalid hour: '", value, "' (must be 00-23)")
 
         case .invalidMinute(let value):
-            return "Invalid minute: '\(value)' (must be 00-59)"
+            return Self.message("Invalid minute: '", value, "' (must be 00-59)")
 
         case .invalidSecond(let value):
-            return "Invalid second: '\(value)' (must be 00-59)"
+            return Self.message("Invalid second: '", value, "' (must be 00-59)")
 
         case .invalidFraction(let value):
-            return "Invalid fractional seconds: '\(value)'"
+            return Self.message("Invalid fractional seconds: '", value, "'")
 
         case .invalidOffset(let value):
-            return "Invalid timezone offset: '\(value)'"
+            return Self.message("Invalid timezone offset: '", value, "'")
 
         case .unsupportedLeapSecond(let value):
-            return "Unsupported leap second: '\(value)' (days are a uniform 86,400 seconds, so the second must be 00-59)"
+            return Self.message("Unsupported leap second: '", value, "' (days are a uniform 86,400 seconds, so the second must be 00-59)")
         }
+    }
+
+    private static func message(_ head: String, _ value: String, _ tail: String) -> String {
+        var text = String()
+        text.reserveCapacity(head.utf8.count + value.utf8.count + tail.utf8.count)
+        text += head
+        text += value
+        text += tail
+        return text
     }
 }
