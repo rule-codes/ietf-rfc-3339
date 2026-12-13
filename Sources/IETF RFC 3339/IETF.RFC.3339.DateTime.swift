@@ -34,7 +34,7 @@ extension IETF.RFC.`3339` {
             message: "rewrite: .init(time: $0, offset: $1, precision: Cardinal(UInt(clamping: $2)))"
         )
         @_disfavoredOverload
-        public init(time: Calendar.Gregorian.DateTime, offset: Offset = .utc, precision: Int? = nil) {
+        public init(time: Calendar.Gregorian.Moment, offset: Offset = .utc, precision: Int? = nil) {
             self.init(time: time, offset: offset, precision: precision.map(UInt.init(clamping:)).map(Cardinal.init))
         }
     }
@@ -164,7 +164,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
         }
 
         let time: Calendar.Gregorian.Moment
-        do throws(Calendar.Gregorian.DateTime.Error) {
+        do throws(Calendar.Gregorian.Moment.Error) {
             time = try Calendar.Gregorian.Moment(
                 year: year,
                 month: month,
