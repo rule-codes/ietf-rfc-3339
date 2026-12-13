@@ -26,14 +26,4 @@ extension IETF.RFC.`3339`.TimeWrapper {
         let dateTime = IETF.RFC.`3339`.DateTime(time: value, offset: offset, precision: precision)
         return dateTime.description
     }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: format(offset: $0, precision: Cardinal(UInt(clamping: $1)))"
-    )
-    @_disfavoredOverload
-    public func format(offset: IETF.RFC.`3339`.Offset = .utc, precision: Int? = nil) -> String {
-        format(offset: offset, precision: precision.map(UInt.init(clamping:)).map(Cardinal.init))
-    }
 }

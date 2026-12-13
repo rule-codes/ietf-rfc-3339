@@ -10,14 +10,22 @@
         @Test
         func `DateTime init ascii of an invalid text by hand`() {
             Self.record("IETF.RFC.`3339`.DateTime.init(ascii:)", expected: 3) {
-                Benchmark.consume(try? IETF.RFC.`3339`.DateTime(ascii: Self.invalid))
+                do throws(IETF.RFC.`3339`.DateTime.Error) {
+                    Benchmark.consume(try IETF.RFC.`3339`.DateTime(ascii: Self.invalid))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
 
         @Test
         func `Offset init ascii of an invalid text by hand`() {
             Self.record("IETF.RFC.`3339`.Offset.init(ascii:)", expected: 4) {
-                Benchmark.consume(try? IETF.RFC.`3339`.Offset(ascii: Self.invalid))
+                do throws(IETF.RFC.`3339`.Offset.Error) {
+                    Benchmark.consume(try IETF.RFC.`3339`.Offset(ascii: Self.invalid))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
     }

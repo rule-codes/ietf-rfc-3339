@@ -27,16 +27,6 @@ extension IETF.RFC.`3339` {
                 precision: precision.map { Int(bitPattern: Swift.min($0, 9)) }
             )
         }
-
-        @available(
-            *,
-            deprecated,
-            message: "rewrite: .init(time: $0, offset: $1, precision: Cardinal(UInt(clamping: $2)))"
-        )
-        @_disfavoredOverload
-        public init(time: Calendar.Gregorian.Moment, offset: Offset = .utc, precision: Int? = nil) {
-            self.init(time: time, offset: offset, precision: precision.map(UInt.init(clamping:)).map(Cardinal.init))
-        }
     }
 }
 
