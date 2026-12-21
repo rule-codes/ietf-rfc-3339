@@ -62,20 +62,20 @@ let package = Package(
             name: "IETF RFC 3339 ISO 8601",
             dependencies: [
                 .target(name: "IETF RFC 3339"),
-                .product(name: "ISO 8601", package: "iso-8601"),
-                .product(name: "Time", package: "time"),
-                .product(name: "Calendar", package: "calendar"),
-                .product(name: "Calendar Gregorian", package: "calendar"),
+                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "Calendar", package: "calendar", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["ISO_8601"])),
             ]
         ),
         .target(
             name: "IETF RFC 3339 RFC 5322",
             dependencies: [
                 .target(name: "IETF RFC 3339"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
-                .product(name: "Time", package: "time"),
-                .product(name: "Calendar", package: "calendar"),
-                .product(name: "Calendar Gregorian", package: "calendar"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "Calendar", package: "calendar", condition: .when(traits: ["RFC_5322"])),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["RFC_5322"])),
             ]
         ),
         .testTarget(
