@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`3339` {
 
-    public enum Offset: Sendable, Equatable, Hashable, Codable {
+    public enum Offset: Sendable, Equatable, Hashable {
 
         case utc
 

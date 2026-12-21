@@ -13,6 +13,10 @@ let package = Package(
     ],
     products: [
         .library(name: "IETF RFC 3339", targets: ["IETF RFC 3339"]),
+        .library(
+            name: "IETF RFC 3339 Standard Library Integration",
+            targets: ["IETF RFC 3339 Standard Library Integration"]
+        ),
         .library(name: "IETF RFC 3339 ISO 8601", targets: ["IETF RFC 3339 ISO 8601"]),
         .library(name: "IETF RFC 3339 RFC 5322", targets: ["IETF RFC 3339 RFC 5322"]),
     ],
@@ -59,6 +63,12 @@ let package = Package(
             ]
         ),
         .target(
+            name: "IETF RFC 3339 Standard Library Integration",
+            dependencies: [
+                .target(name: "IETF RFC 3339")
+            ]
+        ),
+        .target(
             name: "IETF RFC 3339 ISO 8601",
             dependencies: [
                 .target(name: "IETF RFC 3339"),
@@ -94,6 +104,15 @@ let package = Package(
                 .target(name: "IETF RFC 3339 RFC 5322"),
                 .target(name: "IETF RFC 3339"),
                 .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "Time", package: "time"),
+                .product(name: "Calendar Gregorian", package: "calendar"),
+            ]
+        ),
+        .testTarget(
+            name: "IETF RFC 3339 Standard Library Integration Tests",
+            dependencies: [
+                .target(name: "IETF RFC 3339"),
+                .target(name: "IETF RFC 3339 Standard Library Integration"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
             ]

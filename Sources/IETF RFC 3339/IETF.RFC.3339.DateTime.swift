@@ -199,8 +199,6 @@ extension IETF.RFC.`3339`.DateTime: CustomStringConvertible {
     }
 }
 
-extension IETF.RFC.`3339`.DateTime: Codable {}
-
 extension Time.Instant {
 
     public init(_ dateTime: IETF.RFC.`3339`.DateTime) {

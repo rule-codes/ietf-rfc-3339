@@ -1,14 +1,23 @@
+import Calendar_Gregorian
 import Foundation
+import IETF_RFC_3339
+import IETF_RFC_3339_Standard_Library_Integration
 import Testing
+import Time
 
-@testable import IETF_RFC_3339
-
-extension `IETF.RFC.3339.DateTime Tests`.Test {
+extension IETF.RFC.`3339`.DateTime {
     @Suite
     struct `JSON Coding` {
         @Test
         func `UTC date-time round-trips through JSON as its RFC 3339 string`() throws {
-            let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
+            let time = try Calendar.Gregorian.Moment(
+                year: 2024,
+                month: 11,
+                day: 22,
+                hour: 14,
+                minute: 30,
+                second: 0
+            )
             let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
             let data = try JSONEncoder().encode(dateTime)
@@ -29,7 +38,10 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
                 second: 0,
                 millisecond: 123
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try IETF.RFC.`3339`.Offset(seconds: 19800))
+            let dateTime = IETF.RFC.`3339`.DateTime(
+                time: time,
+                offset: try IETF.RFC.`3339`.Offset(seconds: 19800)
+            )
 
             let data = try JSONEncoder().encode(dateTime)
             #expect(String(decoding: data, as: UTF8.self) == "\"2024-11-22T14:30:00.123+05:30\"")
