@@ -1,6 +1,6 @@
 extension IETF.RFC.`3339`.Offset {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -24,3 +24,5 @@ extension IETF.RFC.`3339`.Offset.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`3339`.Offset.Error: Swift.Hashable {}

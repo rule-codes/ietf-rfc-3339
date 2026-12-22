@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`3339` {
 
-    public enum Offset: Sendable, Equatable, Hashable {
+    public enum Offset: Equatable, Hashable {
 
         case utc
 
@@ -146,7 +146,6 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
     fileprivate enum Mismatch: Swift::Error {
         case empty
         case invalidFormat
-        case offsetOutOfRange(Int)
     }
 
     private static func parse<Bytes: Swift::Collection>(_ bytes: Bytes) -> Result<Self, Mismatch>
@@ -180,7 +179,7 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
             return .success(.utc)
         }
 
-        guard count >= 6 else {
+        guard count == 6 else {
             return .failure(.invalidFormat)
         }
 
@@ -213,11 +212,6 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
 
         if offsetSeconds == 0 {
             return .success(sign == -1 ? .unknownLocalOffset : .utc)
-        }
-
-        let maxOffset = 23 * 3600 + 59 * 60
-        guard offsetSeconds >= -maxOffset && offsetSeconds <= maxOffset else {
-            return .failure(.offsetOutOfRange(offsetSeconds))
         }
 
         return .success(.offset(seconds: offsetSeconds))
@@ -289,7 +283,6 @@ extension IETF.RFC.`3339`.Offset.Mismatch {
         switch self {
         case .empty: .empty
         case .invalidFormat: .invalidFormat(text)
-        case .offsetOutOfRange(let seconds): .offsetOutOfRange(seconds)
         }
     }
 }

@@ -27,3 +27,7 @@ extension IETF.RFC.`3339`.TimeWrapper {
         return dateTime.description
     }
 }
+
+extension IETF.RFC.`3339`.TimeWrapper: Swift.Sendable {}
+extension IETF.RFC.`3339`.TimeWrapper: Swift.Equatable {}
+extension IETF.RFC.`3339`.TimeWrapper: Swift.Hashable {}

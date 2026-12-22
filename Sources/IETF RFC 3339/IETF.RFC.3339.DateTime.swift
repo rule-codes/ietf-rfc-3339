@@ -5,7 +5,7 @@ public import Calendar_Gregorian
 
 extension IETF.RFC.`3339` {
 
-    public struct DateTime: Sendable {
+    public struct DateTime {
 
         public let time: Calendar.Gregorian.Moment
 
@@ -458,7 +458,7 @@ extension IETF.RFC.`3339`.DateTime {
 
         let second = try parseTwoDigits(codes, index: &index)
         if second == 60 {
-            throw Error.unsupportedLeapSecond(String(ascii: codes[...]))
+            throw Error.unsupportedLeapSecond(String(ascii: ArraySlice(codes)))
         }
         guard second >= 0 && second <= 59 else {
             throw Error.invalidSecond("\(second)")

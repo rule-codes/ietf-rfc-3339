@@ -1,6 +1,6 @@
 extension IETF.RFC.`3339`.DateTime {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case invalidFormat(_ value: String)
 
@@ -68,3 +68,5 @@ extension IETF.RFC.`3339`.DateTime.Error: CustomStringConvertible {
         return text
     }
 }
+
+extension IETF.RFC.`3339`.DateTime.Error: Swift.Hashable {}

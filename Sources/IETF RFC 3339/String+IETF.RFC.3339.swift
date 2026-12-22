@@ -31,3 +31,7 @@ extension IETF.RFC.`3339`.StringWrapper {
         }
     }
 }
+
+extension IETF.RFC.`3339`.StringWrapper: Swift.Sendable {}
+extension IETF.RFC.`3339`.StringWrapper: Swift.Equatable {}
+extension IETF.RFC.`3339`.StringWrapper: Swift.Hashable {}
