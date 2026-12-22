@@ -29,10 +29,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
         .package(
-            url: "https://github.com/rule-codes/standard-library-extensions",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/binary",
             branch: "main",
             traits: ["Serializer"]
@@ -50,10 +46,6 @@ let package = Package(
             name: "IETF RFC 3339",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
-                .product(
-                    name: "Standard Library Extensions",
-                    package: "standard-library-extensions"
-                ),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Time", package: "time"),
                 .product(name: "ASCII", package: "ascii"),
