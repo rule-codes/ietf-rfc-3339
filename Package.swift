@@ -85,7 +85,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 3339 ISO 8601"),
                 .target(name: "IETF RFC 3339"),
-                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
             ]
@@ -95,7 +95,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 3339 RFC 5322"),
                 .target(name: "IETF RFC 3339"),
-                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322"),
+                .product(name: "IETF RFC 5322", package: "ietf-rfc-5322", condition: .when(traits: ["RFC_5322"])),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
             ]
