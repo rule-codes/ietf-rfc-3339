@@ -1,20 +1,20 @@
 #if ISO_8601
     import Calendar
     import Calendar_Gregorian
-    public import ISO_8601
+    public import ISO_8601_1
     public import IETF_RFC_3339
     import Time
 
-    extension ISO.`8601`.DateTime {
+    extension ISO.`8601`.`1`.DateTime {
 
-        public init(_ rfc3339: IETF.RFC.`3339`.DateTime) throws(ISO.`8601`.DateTime.Conversion.Error) {
-            let offset: ISO.`8601`.Timezone.Offset
-            do throws(ISO.`8601`.Timezone.Offset.Error) {
-                offset = try ISO.`8601`.Timezone.Offset(seconds: rfc3339.offset.seconds)
+        public init(_ rfc3339: IETF.RFC.`3339`.DateTime) throws(ISO.`8601`.`1`.DateTime.Conversion.Error) {
+            let offset: ISO.`8601`.`1`.Timezone.Offset
+            do throws(ISO.`8601`.`1`.Timezone.Offset.Error) {
+                offset = try ISO.`8601`.`1`.Timezone.Offset(seconds: rfc3339.offset.seconds)
             } catch {
                 throw .offset(error)
             }
-            do throws(ISO.`8601`.DateTime.Error) {
+            do throws(ISO.`8601`.`1`.DateTime.Error) {
                 try self.init(Time::Time.Instant(rfc3339), offset: offset)
             } catch {
                 throw .dateTime(error)
@@ -24,7 +24,7 @@
 
     extension IETF.RFC.`3339`.DateTime {
 
-        public init(_ iso8601: ISO.`8601`.DateTime) {
+        public init(_ iso8601: ISO.`8601`.`1`.DateTime) {
             let offset: IETF.RFC.`3339`.Offset
             if iso8601.offset.seconds == 0 {
                 offset = .utc

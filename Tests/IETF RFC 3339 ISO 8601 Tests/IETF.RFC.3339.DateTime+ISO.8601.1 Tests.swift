@@ -1,7 +1,7 @@
 #if ISO_8601
     import Calendar_Gregorian
     import IETF_RFC_3339
-    import ISO_8601
+    import ISO_8601_1
     import Testing
     import Time
 
@@ -24,11 +24,11 @@
             )
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
-            let iso8601 = try ISO.`8601`.DateTime(rfc3339)
+            let iso8601 = try ISO.`8601`.`1`.DateTime(rfc3339)
 
             #expect(
                 iso8601
-                    == (try ISO.`8601`.DateTime(
+                    == (try ISO.`8601`.`1`.DateTime(
                         year: 2024,
                         month: 1,
                         day: 15,
@@ -47,14 +47,14 @@
             let offset = try IETF.RFC.`3339`.Offset(seconds: 19800)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: offset)
 
-            let iso8601 = try ISO.`8601`.DateTime(rfc3339)
+            let iso8601 = try ISO.`8601`.`1`.DateTime(rfc3339)
 
             #expect(iso8601.offset.seconds == 19800)
         }
 
         @Test
         func `convert ISO8601 To RFC3339`() throws {
-            let iso8601 = try ISO.`8601`.DateTime(
+            let iso8601 = try ISO.`8601`.`1`.DateTime(
                 year: 2024,
                 month: 1,
                 day: 15,
@@ -62,7 +62,7 @@
                 minute: 30,
                 second: 45,
                 nanoseconds: 123_456_789,
-                offset: ISO.`8601`.Timezone.Offset(seconds: 0)
+                offset: ISO.`8601`.`1`.Timezone.Offset(seconds: 0)
             )
 
             let rfc3339 = IETF.RFC.`3339`.DateTime(iso8601)
@@ -86,7 +86,7 @@
 
         @Test
         func `convert ISO8601 With Timezone To RFC3339`() throws {
-            let iso8601 = try ISO.`8601`.DateTime(
+            let iso8601 = try ISO.`8601`.`1`.DateTime(
                 year: 2024,
                 month: 1,
                 day: 15,
@@ -94,7 +94,7 @@
                 minute: 30,
                 second: 0,
                 nanoseconds: 0,
-                offset: ISO.`8601`.Timezone.Offset(seconds: -18000)
+                offset: ISO.`8601`.`1`.Timezone.Offset(seconds: -18000)
             )
 
             let rfc3339 = IETF.RFC.`3339`.DateTime(iso8601)
@@ -118,7 +118,7 @@
             let offset = try IETF.RFC.`3339`.Offset(seconds: 3600)
             let original = IETF.RFC.`3339`.DateTime(time: time, offset: offset)
 
-            let iso8601 = try ISO.`8601`.DateTime(original)
+            let iso8601 = try ISO.`8601`.`1`.DateTime(original)
             let restored = IETF.RFC.`3339`.DateTime(iso8601)
 
             #expect(restored.time == original.time)
@@ -130,7 +130,7 @@
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
 
-            let iso8601 = try ISO.`8601`.DateTime(rfc3339)
+            let iso8601 = try ISO.`8601`.`1`.DateTime(rfc3339)
             #expect(iso8601.offset.seconds == 0)
         }
     }

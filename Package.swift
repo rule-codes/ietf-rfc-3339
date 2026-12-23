@@ -26,7 +26,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-5322", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/binary",
@@ -64,7 +64,7 @@ let package = Package(
             name: "IETF RFC 3339 ISO 8601",
             dependencies: [
                 .target(name: "IETF RFC 3339"),
-                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
                 .product(name: "Time", package: "time", condition: .when(traits: ["ISO_8601"])),
                 .product(name: "Calendar", package: "calendar", condition: .when(traits: ["ISO_8601"])),
                 .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["ISO_8601"])),
@@ -85,7 +85,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 3339 ISO 8601"),
                 .target(name: "IETF RFC 3339"),
-                .product(name: "ISO 8601", package: "iso-8601", condition: .when(traits: ["ISO_8601"])),
+                .product(name: "ISO 8601-1", package: "iso-8601-1", condition: .when(traits: ["ISO_8601"])),
                 .product(name: "Time", package: "time"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
             ]
