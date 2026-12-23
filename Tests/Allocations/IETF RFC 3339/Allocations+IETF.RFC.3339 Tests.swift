@@ -1,4 +1,5 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
+    import ASCII
     import Benchmark
     import Byte
     import IETF_RFC_3339
@@ -26,6 +27,73 @@
                 } catch {
                     Benchmark.consume(error)
                 }
+            }
+        }
+
+        static let text: String = "2031-12-31T18:37:07Z"
+
+        @Test
+        func `DateTime init of a text by hand`() {
+            Self.record("IETF.RFC.`3339`.DateTime.init(_:)", expected: 0) {
+                do throws(IETF.RFC.`3339`.DateTime.Error) {
+                    Benchmark.consume(try IETF.RFC.`3339`.DateTime(Self.text))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `DateTime init ascii of a text by hand`() {
+            let bytes = [Byte](utf8: Self.text)
+            Self.record("IETF.RFC.`3339`.DateTime.init(ascii:)", expected: 0) {
+                do throws(IETF.RFC.`3339`.DateTime.Error) {
+                    Benchmark.consume(try IETF.RFC.`3339`.DateTime(ascii: bytes))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `Offset init ascii of a text by hand`() {
+            let bytes = [Byte](utf8: "+05:30")
+            Self.record("IETF.RFC.`3339`.Offset.init(ascii:)", expected: 0) {
+                do throws(IETF.RFC.`3339`.Offset.Error) {
+                    Benchmark.consume(try IETF.RFC.`3339`.Offset(ascii: bytes))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `DateTime serialize into codes by hand`() throws {
+            let value = try IETF.RFC.`3339`.DateTime(Self.text)
+            var buffer: [ASCII.Code] = []
+            buffer.reserveCapacity(64)
+            Self.record(
+                "IETF.RFC.`3339`.DateTime.serialize(_: IETF.RFC.`3339`.DateTime, into: inout Buffer) where Buffer.Element == ASCII.Code, Buffer: RangeReplaceableCollection",
+                expected: 0
+            ) {
+                buffer.removeAll(keepingCapacity: true)
+                IETF.RFC.`3339`.DateTime.serialize(value, into: &buffer)
+                Benchmark.consume(buffer.count)
+            }
+        }
+
+        @Test
+        func `DateTime serialize into bytes by hand`() throws {
+            let value = try IETF.RFC.`3339`.DateTime(Self.text)
+            var buffer: [Byte] = []
+            buffer.reserveCapacity(64)
+            Self.record(
+                "IETF.RFC.`3339`.DateTime.serialize(_: IETF.RFC.`3339`.DateTime, into: inout Buffer) where Buffer.Element == Byte, Buffer: RangeReplaceableCollection",
+                expected: 0
+            ) {
+                buffer.removeAll(keepingCapacity: true)
+                IETF.RFC.`3339`.DateTime.serialize(value, into: &buffer)
+                Benchmark.consume(buffer.count)
             }
         }
     }

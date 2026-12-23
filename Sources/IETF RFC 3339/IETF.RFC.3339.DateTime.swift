@@ -38,28 +38,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == ASCII.Code {
-        let time = value.time
-
-        appendYear(&buffer, Int(time.year))
-        buffer.append(ASCII.Code.hyphen)
-        appendTwoDigits(&buffer, Int(time.month))
-        buffer.append(ASCII.Code.hyphen)
-        appendTwoDigits(&buffer, Int(time.day))
-
-        buffer.append(ASCII.Code.T)
-
-        appendTwoDigits(&buffer, time.hour.value)
-        buffer.append(ASCII.Code.colon)
-        appendTwoDigits(&buffer, time.minute.value)
-        buffer.append(ASCII.Code.colon)
-        appendTwoDigits(&buffer, time.second.value)
-
-        if let precision = value.precision {
-            appendFraction(&buffer, time: time, precision: precision)
-        } else {
-            appendFractionIfNonZero(&buffer, time: time)
-        }
-
+        writeMoment(of: value) { buffer.append($0) }
         IETF.RFC.`3339`.Offset.serialize(value.offset, into: &buffer)
     }
 
@@ -67,36 +46,8 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        serializeBytes(value, into: &buffer)
-    }
-
-    private static func serializeBytes<Buffer: RangeReplaceableCollection>(
-        _ dateTime: Self,
-        into buffer: inout Buffer
-    ) where Buffer.Element == Byte {
-        let time = dateTime.time
-
-        appendYear(&buffer, Int(time.year))
-        buffer.append(ASCII.Code.hyphen.byte)
-        appendTwoDigits(&buffer, Int(time.month))
-        buffer.append(ASCII.Code.hyphen.byte)
-        appendTwoDigits(&buffer, Int(time.day))
-
-        buffer.append(ASCII.Code.T.byte)
-
-        appendTwoDigits(&buffer, time.hour.value)
-        buffer.append(ASCII.Code.colon.byte)
-        appendTwoDigits(&buffer, time.minute.value)
-        buffer.append(ASCII.Code.colon.byte)
-        appendTwoDigits(&buffer, time.second.value)
-
-        if let precision = dateTime.precision {
-            appendFraction(&buffer, time: time, precision: precision)
-        } else {
-            appendFractionIfNonZero(&buffer, time: time)
-        }
-
-        IETF.RFC.`3339`.Offset.serialize(dateTime.offset, into: &buffer)
+        writeMoment(of: value) { buffer.append($0.byte) }
+        IETF.RFC.`3339`.Offset.serialize(value.offset, into: &buffer)
     }
 }
 
@@ -116,40 +67,43 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
             throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
         }
 
-        let arr: [ASCII.Code]
-        do throws(ASCII.Code.Error) {
-            arr = try bytes.map { byte throws(ASCII.Code.Error) in try ASCII.Code(byte) }
-        } catch {
+        let contiguous = bytes.withContiguousStorageIfAvailable { buffer in unsafe Codes(buffer) }
+        guard let codes = contiguous ?? Codes(bytes) else {
             throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
         }
         var index = 0
 
-        let year = try Self.parseYear(arr, index: &index)
-        try Self.expect(arr, index: &index, code: ASCII.Code.hyphen)
-        let month = try Self.parseMonth(arr, index: &index)
-        try Self.expect(arr, index: &index, code: ASCII.Code.hyphen)
-        let day = try Self.parseDay(arr, index: &index, month: month, year: year)
+        let year = try Self.parseYear(codes, index: &index) { String(decoding: bytes.dropFirst($0), as: UTF8.self) }
+        try Self.expect(codes, index: &index, code: ASCII.Code.hyphen)
+        let month = try Self.parseMonth(codes, index: &index)
+        try Self.expect(codes, index: &index, code: ASCII.Code.hyphen)
+        let day = try Self.parseDay(codes, index: &index, month: month, year: year)
 
-        try Self.expectEither(arr, index: &index, code1: ASCII.Code.T, code2: ASCII.Code.t)
+        try Self.expectEither(codes, index: &index, code1: ASCII.Code.T, code2: ASCII.Code.t)
 
-        let hour = try Self.parseHour(arr, index: &index)
-        try Self.expect(arr, index: &index, code: ASCII.Code.colon)
-        let minute = try Self.parseMinute(arr, index: &index)
-        try Self.expect(arr, index: &index, code: ASCII.Code.colon)
-        let second = try Self.parseSecond(arr, index: &index)
+        let hour = try Self.parseHour(codes, index: &index)
+        try Self.expect(codes, index: &index, code: ASCII.Code.colon)
+        let minute = try Self.parseMinute(codes, index: &index)
+        try Self.expect(codes, index: &index, code: ASCII.Code.colon)
+        guard let second = try Self.parseSecond(codes, index: &index) else {
+            throw Error.unsupportedLeapSecond(String(decoding: bytes, as: UTF8.self))
+        }
 
         var millisecond = 0
         var microsecond = 0
         var nanosecond = 0
 
-        if index < arr.count && arr[index] == ASCII.Code.period {
+        if index < codes.count && codes[index] == ASCII.Code.period {
             index += 1
-            (millisecond, microsecond, nanosecond) = try Self.parseFraction(arr, index: &index)
+            (millisecond, microsecond, nanosecond) = try Self.parseFraction(codes, index: &index)
         }
 
-        let offset = try Self.parseOffset(arr, index: &index)
+        let dropped = codes.dropped
+        let offset = try Self.parseOffset(codes, index: &index) {
+            String(decoding: bytes.dropFirst($0 + dropped), as: UTF8.self)
+        }
 
-        guard index == arr.count else {
+        guard index == codes.count && !codes.isTruncated else {
             throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
         }
 
@@ -177,7 +131,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
 extension IETF.RFC.`3339`.DateTime: Swift::RawRepresentable {
 
     public var rawValue: String {
-        String(decoding: serialized, as: UTF8.self)
+        text
     }
 
     public init?(rawValue: String) {
@@ -195,7 +149,7 @@ extension IETF.RFC.`3339`.DateTime: Swift::RawRepresentable {
 extension IETF.RFC.`3339`.DateTime: CustomStringConvertible {
 
     public var description: String {
-        String(decoding: serialized, as: UTF8.self)
+        text
     }
 }
 
@@ -214,167 +168,139 @@ extension IETF.RFC.`3339`.DateTime {
 
     private static var yearDomain: ClosedRange<Int> { 0...9999 }
 
-    private static func appendYear<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        _ year: Int
-    ) where Buffer.Element == Byte {
-        let absYear = min(max(year, yearDomain.lowerBound), yearDomain.upperBound)
-        if absYear < 10 {
-            buffer.append(contentsOf: [ASCII.Code.`0`.byte, ASCII.Code.`0`.byte, ASCII.Code.`0`.byte])
-        } else if absYear < 100 {
-            buffer.append(contentsOf: [ASCII.Code.`0`.byte, ASCII.Code.`0`.byte])
-        } else if absYear < 1000 {
-            buffer.append(ASCII.Code.`0`.byte)
-        }
-        buffer.append(contentsOf: [Byte](utf8: String(absYear)))
+    private static var longest: Int { 35 }
+
+    private var text: String {
+        var text = ""
+        text.reserveCapacity(Self.longest)
+        Self.writeMoment(of: self) { text.unicodeScalars.append(Unicode.Scalar($0.underlying)) }
+        text += offset.description
+        return text
     }
 
-    private static func appendTwoDigits<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        _ value: Int
-    ) where Buffer.Element == Byte {
-        if value < 10 {
-            buffer.append(ASCII.Code.`0`.byte)
+    private static func writeMoment(of value: Self, _ append: (ASCII.Code) -> Void) {
+        let time = value.time
+        let year = min(max(Int(time.year), yearDomain.lowerBound), yearDomain.upperBound)
+
+        write(year, width: 4, append)
+        append(ASCII.Code.hyphen)
+        write(Int(time.month), width: 2, append)
+        append(ASCII.Code.hyphen)
+        write(Int(time.day), width: 2, append)
+
+        append(ASCII.Code.T)
+
+        write(time.hour.value, width: 2, append)
+        append(ASCII.Code.colon)
+        write(time.minute.value, width: 2, append)
+        append(ASCII.Code.colon)
+        write(time.second.value, width: 2, append)
+
+        var fraction = time.totalNanoseconds
+        var width = 9
+        if let precision = value.precision {
+            guard precision > 0 && precision <= 9 else { return }
+            for _ in precision..<9 {
+                fraction /= 10
+            }
+            width = precision
+        } else {
+            guard fraction > 0 else { return }
+            while fraction % 10 == 0 {
+                fraction /= 10
+                width -= 1
+            }
         }
-        buffer.append(contentsOf: [Byte](utf8: String(value)))
+
+        append(ASCII.Code.period)
+        write(fraction, width: width, append)
     }
 
-    private static func appendFraction<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        time: Calendar.Gregorian.Moment,
-        precision: Int
-    ) where Buffer.Element == Byte {
-        guard precision > 0 && precision <= 9 else { return }
-
-        buffer.append(ASCII.Code.period.byte)
-
-        let totalNanos = time.totalNanoseconds
-
+    private static func write(_ value: Int, width: Int, _ append: (ASCII.Code) -> Void) {
         var divisor = 1
-        for _ in 0..<(9 - precision) {
+        var digits = 1
+        while value / divisor >= 10 {
             divisor *= 10
+            digits += 1
         }
-        let truncated = totalNanos / divisor
-
-        var fractionString = String(truncated)
-
-        while fractionString.count < precision {
-            fractionString = "0" + fractionString
+        while digits < width {
+            append(ASCII.Code.`0`)
+            digits += 1
         }
-
-        buffer.append(contentsOf: [Byte](utf8: fractionString))
-    }
-
-    private static func appendFractionIfNonZero<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        time: Calendar.Gregorian.Moment
-    ) where Buffer.Element == Byte {
-        let totalNanos = time.totalNanoseconds
-        guard totalNanos > 0 else { return }
-
-        buffer.append(ASCII.Code.period.byte)
-
-        var fractionString = String(totalNanos)
-
-        while fractionString.count < 9 {
-            fractionString = "0" + fractionString
+        while divisor > 0 {
+            append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value / divisor % 10))))
+            divisor /= 10
         }
-
-        while fractionString.last == "0" {
-            fractionString.removeLast()
-        }
-
-        buffer.append(contentsOf: [Byte](utf8: fractionString))
     }
 }
 
 extension IETF.RFC.`3339`.DateTime {
 
-    private static func appendYear<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        _ year: Int
-    ) where Buffer.Element == ASCII.Code {
-        let absYear = min(max(year, yearDomain.lowerBound), yearDomain.upperBound)
-        if absYear < 10 {
-            buffer.append(contentsOf: [ASCII.Code.`0`, ASCII.Code.`0`, ASCII.Code.`0`])
-        } else if absYear < 100 {
-            buffer.append(contentsOf: [ASCII.Code.`0`, ASCII.Code.`0`])
-        } else if absYear < 1000 {
-            buffer.append(ASCII.Code.`0`)
+    fileprivate struct Codes {
+        private var storage = InlineArray<35, ASCII.Code>(repeating: ASCII.Code.Z)
+        private(set) var count = 0
+        private(set) var dropped = 0
+        private(set) var isTruncated = false
+        private var isInFraction = false
+        private var fractionDigits = 0
+
+        init?(_ bytes: some Swift::Sequence<Byte>) {
+            for byte in bytes {
+                do throws(ASCII.Code.Error) {
+                    append(try ASCII.Code(byte))
+                } catch {
+                    return nil
+                }
+            }
         }
-        buffer.append(contentsOf: String(absYear).utf8.map { ASCII.Code(unchecked: Byte($0)) })
+    }
+}
+
+extension IETF.RFC.`3339`.DateTime.Codes {
+
+    private mutating func append(_ code: ASCII.Code) {
+        if isInFraction {
+            if code.isDigit {
+                fractionDigits += 1
+                guard fractionDigits <= 9 else {
+                    dropped += 1
+                    return
+                }
+            } else {
+                isInFraction = false
+            }
+        } else if count == 19 && code == ASCII.Code.period {
+            isInFraction = true
+        }
+
+        guard count < storage.count else {
+            isTruncated = true
+            return
+        }
+        storage[count] = code
+        count += 1
     }
 
-    private static func appendTwoDigits<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        _ value: Int
-    ) where Buffer.Element == ASCII.Code {
-        if value < 10 {
-            buffer.append(ASCII.Code.`0`)
-        }
-        buffer.append(contentsOf: String(value).utf8.map { ASCII.Code(unchecked: Byte($0)) })
-    }
-
-    private static func appendFraction<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        time: Calendar.Gregorian.Moment,
-        precision: Int
-    ) where Buffer.Element == ASCII.Code {
-        guard precision > 0 && precision <= 9 else { return }
-
-        buffer.append(ASCII.Code.period)
-
-        let totalNanos = time.totalNanoseconds
-
-        var divisor = 1
-        for _ in 0..<(9 - precision) {
-            divisor *= 10
-        }
-        let truncated = totalNanos / divisor
-
-        var fractionString = String(truncated)
-
-        while fractionString.count < precision {
-            fractionString = "0" + fractionString
-        }
-
-        buffer.append(contentsOf: fractionString.utf8.map { ASCII.Code(unchecked: Byte($0)) })
-    }
-
-    private static func appendFractionIfNonZero<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        time: Calendar.Gregorian.Moment
-    ) where Buffer.Element == ASCII.Code {
-        let totalNanos = time.totalNanoseconds
-        guard totalNanos > 0 else { return }
-
-        buffer.append(ASCII.Code.period)
-
-        var fractionString = String(totalNanos)
-
-        while fractionString.count < 9 {
-            fractionString = "0" + fractionString
-        }
-
-        while fractionString.last == "0" {
-            fractionString.removeLast()
-        }
-
-        buffer.append(contentsOf: fractionString.utf8.map { ASCII.Code(unchecked: Byte($0)) })
+    subscript(index: Int) -> ASCII.Code {
+        storage[index]
     }
 }
 
 extension IETF.RFC.`3339`.DateTime {
 
-    private static func parseYear(_ codes: [ASCII.Code], index: inout Int) throws(Error) -> Int {
+    private static func parseYear(
+        _ codes: Codes,
+        index: inout Int,
+        rest: (Int) -> String
+    ) throws(Error) -> Int {
         guard index + 4 <= codes.count else {
-            throw Error.invalidYear(String(ascii: codes[index...]))
+            throw Error.invalidYear(rest(index))
         }
 
         var year = 0
         for _ in 0..<4 {
             guard let digit = digitValue(codes[index]) else {
-                throw Error.invalidYear(String(ascii: codes[index...]))
+                throw Error.invalidYear(rest(index))
             }
             year = year * 10 + digit
             index += 1
@@ -383,11 +309,7 @@ extension IETF.RFC.`3339`.DateTime {
         return year
     }
 
-    private static func parseMonth(_ codes: [ASCII.Code], index: inout Int) throws(Error) -> Int {
-        guard index + 2 <= codes.count else {
-            throw Error.invalidMonth(String(ascii: codes[index...]))
-        }
-
+    private static func parseMonth(_ codes: Codes, index: inout Int) throws(Error) -> Int {
         let month = try parseTwoDigits(codes, index: &index)
         guard month >= 1 && month <= 12 else {
             throw Error.invalidMonth("\(month)")
@@ -397,15 +319,11 @@ extension IETF.RFC.`3339`.DateTime {
     }
 
     private static func parseDay(
-        _ codes: [ASCII.Code],
+        _ codes: Codes,
         index: inout Int,
         month: Int,
         year: Int
     ) throws(Error) -> Int {
-        guard index + 2 <= codes.count else {
-            throw Error.invalidDay(String(ascii: codes[index...]))
-        }
-
         let day = try parseTwoDigits(codes, index: &index)
 
         let y = Calendar.Gregorian.Year(year)
@@ -425,11 +343,7 @@ extension IETF.RFC.`3339`.DateTime {
         return day
     }
 
-    private static func parseHour(_ codes: [ASCII.Code], index: inout Int) throws(Error) -> Int {
-        guard index + 2 <= codes.count else {
-            throw Error.invalidHour(String(ascii: codes[index...]))
-        }
-
+    private static func parseHour(_ codes: Codes, index: inout Int) throws(Error) -> Int {
         let hour = try parseTwoDigits(codes, index: &index)
         guard hour >= 0 && hour <= 23 else {
             throw Error.invalidHour("\(hour)")
@@ -438,11 +352,7 @@ extension IETF.RFC.`3339`.DateTime {
         return hour
     }
 
-    private static func parseMinute(_ codes: [ASCII.Code], index: inout Int) throws(Error) -> Int {
-        guard index + 2 <= codes.count else {
-            throw Error.invalidMinute(String(ascii: codes[index...]))
-        }
-
+    private static func parseMinute(_ codes: Codes, index: inout Int) throws(Error) -> Int {
         let minute = try parseTwoDigits(codes, index: &index)
         guard minute >= 0 && minute <= 59 else {
             throw Error.invalidMinute("\(minute)")
@@ -451,14 +361,10 @@ extension IETF.RFC.`3339`.DateTime {
         return minute
     }
 
-    private static func parseSecond(_ codes: [ASCII.Code], index: inout Int) throws(Error) -> Int {
-        guard index + 2 <= codes.count else {
-            throw Error.invalidSecond(String(ascii: codes[index...]))
-        }
-
+    private static func parseSecond(_ codes: Codes, index: inout Int) throws(Error) -> Int? {
         let second = try parseTwoDigits(codes, index: &index)
         if second == 60 {
-            throw Error.unsupportedLeapSecond(String(ascii: ArraySlice(codes)))
+            return nil
         }
         guard second >= 0 && second <= 59 else {
             throw Error.invalidSecond("\(second)")
@@ -468,27 +374,24 @@ extension IETF.RFC.`3339`.DateTime {
     }
 
     private static func parseFraction(
-        _ codes: [ASCII.Code],
+        _ codes: Codes,
         index: inout Int
     ) throws(Error) -> (Int, Int, Int) {
-        var fractionString = ""
+        var totalNanos = 0
+        var digits = 0
 
-        while index < codes.count, codes[index].isDigit {
-            fractionString.append(Character(UnicodeScalar(codes[index].underlying)))
+        while index < codes.count, let digit = digitValue(codes[index]) {
+            totalNanos = totalNanos * 10 + digit
+            digits += 1
             index += 1
         }
 
-        guard !fractionString.isEmpty else {
+        guard digits > 0 else {
             throw Error.invalidFraction("empty fraction")
         }
 
-        var paddedFraction = fractionString
-        while paddedFraction.count < 9 {
-            paddedFraction.append("0")
-        }
-        paddedFraction = String(paddedFraction.prefix(9))
-        guard let totalNanos = Int(paddedFraction) else {
-            throw Error.invalidFraction(fractionString)
+        for _ in digits..<9 {
+            totalNanos *= 10
         }
 
         let millisecond = totalNanos / 1_000_000
@@ -499,8 +402,9 @@ extension IETF.RFC.`3339`.DateTime {
     }
 
     private static func parseOffset(
-        _ codes: [ASCII.Code],
-        index: inout Int
+        _ codes: Codes,
+        index: inout Int,
+        rest: (Int) -> String
     ) throws(Error) -> IETF.RFC.`3339`.Offset {
         guard index < codes.count else {
             throw Error.invalidOffset("missing offset")
@@ -512,7 +416,7 @@ extension IETF.RFC.`3339`.DateTime {
         }
 
         guard index + 6 <= codes.count else {
-            throw Error.invalidOffset(String(ascii: codes[index...]))
+            throw Error.invalidOffset(rest(index))
         }
 
         let sign: Int
@@ -554,7 +458,7 @@ extension IETF.RFC.`3339`.DateTime {
         }
     }
 
-    private static func parseTwoDigits(_ codes: [ASCII.Code], index: inout Int) throws(Error) -> Int {
+    private static func parseTwoDigits(_ codes: Codes, index: inout Int) throws(Error) -> Int {
         guard index + 2 <= codes.count,
             let d1 = digitValue(codes[index]),
             let d2 = digitValue(codes[index + 1])
@@ -571,7 +475,7 @@ extension IETF.RFC.`3339`.DateTime {
     }
 
     private static func expect(
-        _ codes: [ASCII.Code],
+        _ codes: Codes,
         index: inout Int,
         code expected: ASCII.Code
     ) throws(Error) {
@@ -582,7 +486,7 @@ extension IETF.RFC.`3339`.DateTime {
     }
 
     private static func expectEither(
-        _ codes: [ASCII.Code],
+        _ codes: Codes,
         index: inout Int,
         code1: ASCII.Code,
         code2: ASCII.Code

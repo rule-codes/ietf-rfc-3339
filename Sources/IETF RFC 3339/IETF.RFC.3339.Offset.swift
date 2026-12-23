@@ -137,7 +137,8 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
 
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
-        switch Self.parse(bytes) {
+        let contiguous = bytes.withContiguousStorageIfAvailable { buffer in unsafe Self.parse(buffer) }
+        switch contiguous ?? Self.parse(bytes) {
         case .success(let offset): self = offset
         case .failure(let mismatch): throw mismatch.error(String(decoding: bytes, as: UTF8.self))
         }
