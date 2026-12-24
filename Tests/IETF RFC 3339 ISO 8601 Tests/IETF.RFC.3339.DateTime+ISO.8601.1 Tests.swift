@@ -30,7 +30,7 @@
                 microsecond: 456,
                 nanosecond: 789
             )
-            let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
             let iso8601 = try ISO.`8601`.`1`.DateTime(rfc3339)
 
@@ -53,11 +53,18 @@
         func `convert RFC3339 With Timezone To ISO8601`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 0)
             let offset = try IETF.RFC.`3339`.Offset(seconds: 19800)
-            let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: offset)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(time: time, offset: offset)
 
             let iso8601 = try ISO.`8601`.`1`.DateTime(rfc3339)
 
             #expect(iso8601.offset.seconds == 19800)
+        }
+
+        @Test(arguments: [(0, 1, 1), (9999, 12, 31)])
+        func `The first and last years of ISO 8601 are converted`(year: Int, month: Int, day: Int) throws {
+            let iso8601 = try ISO.`8601`.`1`.DateTime(year: year, month: month, day: day)
+
+            #expect(Int(IETF.RFC.`3339`.DateTime(iso8601).time.year) == year)
         }
 
         @Test
@@ -124,7 +131,7 @@
                 nanosecond: 0
             )
             let offset = try IETF.RFC.`3339`.Offset(seconds: 3600)
-            let original = IETF.RFC.`3339`.DateTime(time: time, offset: offset)
+            let original = try IETF.RFC.`3339`.DateTime(time: time, offset: offset)
 
             let iso8601 = try ISO.`8601`.`1`.DateTime(original)
             let restored = IETF.RFC.`3339`.DateTime(iso8601)
@@ -136,7 +143,7 @@
         @Test
         func `unknown Local Offset Handling`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
-            let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
 
             let iso8601 = try ISO.`8601`.`1`.DateTime(rfc3339)
             #expect(iso8601.offset.seconds == 0)

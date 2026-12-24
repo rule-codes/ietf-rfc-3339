@@ -43,7 +43,11 @@
                 nanosecondFraction: iso8601.instant.nanoseconds
             )
 
-            self.init(time: Calendar.Gregorian.Moment(local), offset: offset)
+            do throws(IETF.RFC.`3339`.DateTime.Error) {
+                try self.init(time: Calendar.Gregorian.Moment(local), offset: offset)
+            } catch {
+                preconditionFailure("ISO 8601 holds only the years that RFC 3339 writes")
+            }
         }
     }
 #endif

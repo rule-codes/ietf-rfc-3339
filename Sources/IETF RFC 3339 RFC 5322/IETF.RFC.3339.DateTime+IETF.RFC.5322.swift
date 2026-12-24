@@ -35,7 +35,7 @@
 
     extension IETF.RFC.`3339`.DateTime {
 
-        public init(_ rfc5322: IETF.RFC.`5322`.DateTime) {
+        public init(_ rfc5322: IETF.RFC.`5322`.DateTime) throws(Error) {
             var offset: IETF.RFC.`3339`.Offset
             if !rfc5322.isLocalOffsetKnown {
                 offset = .unknownLocalOffset
@@ -51,15 +51,11 @@
                 let before = Calendar.Gregorian.Moment(
                     secondsSinceEpoch: rfc5322.secondsSinceEpoch - 1 + offset.seconds
                 )
-                do throws(IETF.RFC.`3339`.DateTime.Error) {
-                    try self.init(leapSecondAfter: before, offset: offset)
-                    return
-                } catch {
-                    preconditionFailure("RFC 5322 holds a leap second only where RFC 3339 does")
-                }
+                try self.init(leapSecondAfter: before, offset: offset)
+                return
             }
 
-            self.init(
+            try self.init(
                 time: Calendar.Gregorian.Moment(secondsSinceEpoch: rfc5322.secondsSinceEpoch + offset.seconds),
                 offset: offset
             )

@@ -25,7 +25,7 @@ struct `IETF.RFC.3339 Tests` {
     func `Z is what UTC writes and what a date and time has when none is given`() throws {
         let moment = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
         #expect(Offset.utc.description == "Z")
-        #expect(DateTime(time: moment).offset == .utc)
+        #expect(try DateTime(time: moment).offset == .utc)
         #expect(try Offset(seconds: 0).description == "+00:00")
     }
 

@@ -17,13 +17,13 @@
 
             #expect(rfc5322.isLeapSecond)
             #expect(rfc5322.description == "Mon, 31 Dec 1990 15:59:60 -0800")
-            #expect(IETF.RFC.`3339`.DateTime(rfc5322) == leap)
+            #expect(try IETF.RFC.`3339`.DateTime(rfc5322) == leap)
         }
 
         @Test
         func `convert RFC3339 To RFC5322`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)
-            let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)
 
@@ -44,11 +44,20 @@
                 microsecond: 999,
                 nanosecond: 999
             )
-            let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)
 
             #expect(rfc5322.secondsSinceEpoch == time.seconds)
+        }
+
+        @Test
+        func `An RFC 5322 year above 9999 is refused`() throws {
+            let rfc5322 = IETF.RFC.`5322`.DateTime(secondsSinceEpoch: 253_402_300_800, timezoneOffsetSeconds: 0)
+
+            #expect(throws: IETF.RFC.`3339`.DateTime.Error.invalidYear("10000")) {
+                try IETF.RFC.`3339`.DateTime(rfc5322)
+            }
         }
 
         @Test
@@ -58,7 +67,7 @@
                 timezoneOffsetSeconds: 0
             )
 
-            let rfc3339 = IETF.RFC.`3339`.DateTime(rfc5322)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(rfc5322)
 
             #expect(rfc3339.time.seconds == 1_705_324_245)
             #expect(rfc3339.offset.isLocalOffsetKnown)
@@ -73,7 +82,7 @@
                 timezoneOffsetSeconds: -18000
             )
 
-            let rfc3339 = IETF.RFC.`3339`.DateTime(rfc5322)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(rfc5322)
 
             #expect(rfc3339.offset.seconds == -18000)
         }
@@ -85,7 +94,7 @@
                 timezoneOffsetSeconds: 3600
             )
 
-            let rfc3339 = IETF.RFC.`3339`.DateTime(original)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(original)
             let restored = IETF.RFC.`5322`.DateTime(rfc3339)
 
             #expect(restored.secondsSinceEpoch == original.secondsSinceEpoch)
@@ -95,12 +104,12 @@
         @Test
         func `an unknown local offset stays unknown both ways`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 0, second: 0)
-            let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(time: time, offset: .unknownLocalOffset)
 
             let rfc5322 = IETF.RFC.`5322`.DateTime(rfc3339)
             #expect(rfc5322.timezoneOffsetSeconds == 0)
             #expect(rfc5322.isLocalOffsetKnown == false)
-            #expect(IETF.RFC.`3339`.DateTime(rfc5322).offset == .unknownLocalOffset)
+            #expect(try IETF.RFC.`3339`.DateTime(rfc5322).offset == .unknownLocalOffset)
         }
     }
 #endif

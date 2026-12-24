@@ -28,7 +28,10 @@ extension IETF.RFC.`3339` {
             self.isLeapSecond = isLeapSecond
         }
 
-        public init(time: Calendar.Gregorian.Moment, offset: Offset = .utc, precision: Cardinal? = nil) {
+        public init(time: Calendar.Gregorian.Moment, offset: Offset = .utc, precision: Cardinal? = nil) throws(Error) {
+            guard IETF.RFC.`3339`.FullDate.yearDomain.contains(Int(time.year)) else {
+                throw Error.invalidYear(time.year.description)
+            }
             self.init(
                 __unchecked: (),
                 time: time,
@@ -43,7 +46,7 @@ extension IETF.RFC.`3339` {
             guard Self.writableSeconds.contains(local) else {
                 throw Error.invalidYear(Self.outOfYears(local))
             }
-            self.init(
+            try self.init(
                 time: Calendar.Gregorian.Moment(
                     Time.Instant(
                         _unchecked: (),
@@ -61,9 +64,9 @@ extension IETF.RFC.`3339` {
             offset: Offset = .utc,
             precision: Cardinal? = nil
         ) throws(Error) {
+            let preceding = try Self(time: second, offset: offset, precision: precision)
             guard let time = Self.momentAfterLeapSecond(following: second, offset: offset) else {
-                let refused = Self(time: second, offset: offset, precision: precision)
-                throw Error.misplacedLeapSecond(refused.description)
+                throw Error.misplacedLeapSecond(preceding.description)
             }
             self.init(
                 __unchecked: (),

@@ -18,7 +18,7 @@ extension IETF.RFC.`3339`.DateTime {
                 minute: 30,
                 second: 0
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
 
             let data = try JSONEncoder().encode(dateTime)
             #expect(String(decoding: data, as: UTF8.self) == "\"2024-11-22T14:30:00Z\"")
@@ -38,7 +38,7 @@ extension IETF.RFC.`3339`.DateTime {
                 second: 0,
                 millisecond: 123
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(
+            let dateTime = try IETF.RFC.`3339`.DateTime(
                 time: time,
                 offset: try IETF.RFC.`3339`.Offset(seconds: 19800)
             )

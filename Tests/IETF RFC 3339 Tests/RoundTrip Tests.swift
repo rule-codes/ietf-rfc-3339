@@ -128,7 +128,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
                 second: 0,
                 millisecond: 123
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: 6)
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: 6)
 
             let formatted = String(dateTime)
             #expect(formatted == "2024-01-01T00:00:00.123000Z")

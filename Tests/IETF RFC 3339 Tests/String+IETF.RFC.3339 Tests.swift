@@ -90,37 +90,37 @@ extension `String Tests`.Test {
     }
 }
 
-enum `IETF.RFC.3339.TimeWrapper Tests` {}
+enum `IETF.RFC.3339.DateTime From A Moment Tests` {}
 
-extension `IETF.RFC.3339.TimeWrapper Tests` {
+extension `IETF.RFC.3339.DateTime From A Moment Tests` {
     @Suite
     struct Test {
         @Test
-        func `Time extension: format with default UTC`() throws {
+        func `From a moment: format with default UTC`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let formatted = time.rfc3339.format()
+            let formatted = try IETF.RFC.`3339`.DateTime(time: time).description
 
             #expect(formatted == "2024-11-22T14:30:00Z")
         }
 
         @Test
-        func `Time extension: format with explicit offset`() throws {
+        func `From a moment: format with explicit offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let formatted = time.rfc3339.format(offset: try .init(seconds: -28800))
+            let formatted = try IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -28800)).description
 
             #expect(formatted == "2024-11-22T14:30:00-08:00")
         }
 
         @Test
-        func `Time extension: format with precision`() throws {
+        func `From a moment: format with precision`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let formatted = time.rfc3339.format(precision: 3)
+            let formatted = try IETF.RFC.`3339`.DateTime(time: time, precision: 3).description
 
             #expect(formatted == "2024-11-22T14:30:00.000Z")
         }
 
         @Test
-        func `Time extension: format with offset and precision`() throws {
+        func `From a moment: format with offset and precision`() throws {
             let time = try Calendar.Gregorian.Moment(
                 year: 2024,
                 month: 11,
@@ -130,13 +130,13 @@ extension `IETF.RFC.3339.TimeWrapper Tests` {
                 second: 0,
                 millisecond: 123
             )
-            let formatted = time.rfc3339.format(offset: try .init(seconds: 19800), precision: 3)
+            let formatted = try IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: 19800), precision: 3).description
 
             #expect(formatted == "2024-11-22T14:30:00.123+05:30")
         }
 
         @Test
-        func `Time extension: format with fractional seconds`() throws {
+        func `From a moment: format with fractional seconds`() throws {
             let time = try Calendar.Gregorian.Moment(
                 year: 1985,
                 month: 4,
@@ -146,7 +146,7 @@ extension `IETF.RFC.3339.TimeWrapper Tests` {
                 second: 50,
                 millisecond: 520
             )
-            let formatted = time.rfc3339.format()
+            let formatted = try IETF.RFC.`3339`.DateTime(time: time).description
 
             #expect(formatted == "1985-04-12T23:20:50.52Z")
         }
@@ -162,7 +162,7 @@ extension `String+IETF.RFC.3339 Tests` {
         func `Round-trip via extensions`() throws {
             let original = "2024-11-22T14:30:00.123Z"
             let dt = try original.rfc3339.parse()
-            let formatted = dt.time.rfc3339.format(offset: dt.offset)
+            let formatted = try IETF.RFC.`3339`.DateTime(time: dt.time, offset: dt.offset).description
             let dt2 = try formatted.rfc3339.parse()
 
             #expect(dt.time.year == dt2.time.year)
@@ -185,7 +185,7 @@ extension `String+IETF.RFC.3339 Tests` {
         @Test
         func `Format then validate`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let formatted = time.rfc3339.format()
+            let formatted = try IETF.RFC.`3339`.DateTime(time: time).description
 
             #expect(formatted.rfc3339.isValid)
         }

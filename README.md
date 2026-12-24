@@ -44,4 +44,16 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.3339.Offset` (struct)
 - `IETF.RFC.3339.Offset.Error` (enum)
 - `IETF.RFC.3339.StringWrapper` (struct)
-- `IETF.RFC.3339.TimeWrapper` (struct)
+
+## Left out
+
+- Two-digit years, three-digit years and years such as ":0" from old software (section 3): obsolete.
+- How a system finds its offset from UTC, by NTP, a gateway or asking the user (section 4.4): advice that code of this package cannot carry out.
+- Dates shown in the form of the reader's locality (section 5.2): advice to applications.
+- A space in place of the T (section 5.6, note): a choice of the application, which joins full-date and full-time itself; erratum 5783 calls the note unclear.
+- The units second, minute, hour and day (section 2): they belong to rule-codes/time.
+- The leap year rule as a function (section 2, appendix C): it belongs to rule-codes/calendar (`Calendar.Gregorian.isLeapYear`).
+- The day of the week (section 5.4, appendix B): it belongs to rule-codes/calendar (`Calendar.Gregorian.Date.weekday`).
+- The ISO 8601 grammar, durations and periods included (appendix A): it belongs to rule-codes/iso-8601, and the RFC calls it informational.
+- The table of leap seconds, and not writing a leap second before it is announced (section 5.7, appendix D): the table is an excerpt that ends in 1998, so obsolete; the rest is advice.
+- Sending times in UTC only, to hide the local time zone (section 7): advice; the default offset is Z.

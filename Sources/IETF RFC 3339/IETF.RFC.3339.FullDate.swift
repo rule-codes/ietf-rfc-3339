@@ -85,7 +85,7 @@ extension IETF.RFC.`3339`.FullDate: Comparable {
 
 extension IETF.RFC.`3339`.FullDate {
 
-    private static var yearDomain: ClosedRange<Int> { 0...9999 }
+    static var yearDomain: ClosedRange<Int> { 0...9999 }
 
     static func read<Bytes>(
         _ reader: inout IETF.RFC.`3339`.Reader<Bytes>
@@ -117,9 +117,7 @@ extension IETF.RFC.`3339`.FullDate {
     }
 
     static func write(_ date: Calendar.Gregorian.Date, _ append: (ASCII.Code) -> Void) {
-        let year = min(max(Int(date.year), yearDomain.lowerBound), yearDomain.upperBound)
-
-        IETF.RFC.`3339`.write(year, width: 4, append)
+        IETF.RFC.`3339`.write(Int(date.year), width: 4, append)
         append(ASCII.Code.hyphen)
         IETF.RFC.`3339`.write(Int(date.month), width: 2, append)
         append(ASCII.Code.hyphen)

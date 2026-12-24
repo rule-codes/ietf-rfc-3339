@@ -21,7 +21,7 @@ extension `IETF.RFC.3339.DateTime Tests` {
                 microsecond: 0,
                 nanosecond: 0
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(
+            let dateTime = try IETF.RFC.`3339`.DateTime(
                 time: time,
                 offset: try .init(seconds: 19800)
             )
@@ -48,7 +48,7 @@ extension `IETF.RFC.3339.DateTime Tests` {
                 microsecond: 456,
                 nanosecond: 0
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(
+            let dateTime = try IETF.RFC.`3339`.DateTime(
                 time: time,
                 offset: try .init(seconds: -28800),
                 precision: 6

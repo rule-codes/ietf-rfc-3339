@@ -29,7 +29,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         @Test
         func `Format year 0000`() throws {
             let time = try Calendar.Gregorian.Moment(year: 0, month: 1, day: 1, hour: 0, minute: 0, second: 0)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
             let formatted = String(dateTime)
 
             #expect(formatted == "0000-01-01T00:00:00Z")
@@ -38,7 +38,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         @Test
         func `Format year 9999`() throws {
             let time = try Calendar.Gregorian.Moment(year: 9999, month: 12, day: 31, hour: 23, minute: 59, second: 59)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc)
             let formatted = String(dateTime)
 
             #expect(formatted == "9999-12-31T23:59:59Z")
@@ -103,7 +103,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         @Test
         func `Format maximum positive offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: 86340))
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: 86340))
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-01-01T00:00:00+23:59")
@@ -112,7 +112,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         @Test
         func `Format maximum negative offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -86340))
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -86340))
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-01-01T00:00:00-23:59")
@@ -180,7 +180,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
                 second: 0,
                 millisecond: 123
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: 0)
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: 0)
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-01-01T00:00:00Z")
@@ -200,7 +200,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
                 microsecond: 2,
                 nanosecond: 3
             )
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: 9)
+            let dateTime = try IETF.RFC.`3339`.DateTime(time: time, offset: .utc, precision: 9)
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-01-01T00:00:00.001002003Z")
