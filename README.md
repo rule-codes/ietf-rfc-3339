@@ -11,8 +11,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main")`
 - `.product(name: "IETF RFC 3339", package: "ietf-rfc-3339")`
 - `.product(name: "IETF RFC 3339 Standard Library Integration", package: "ietf-rfc-3339")`
-- `.product(name: "IETF RFC 3339 ISO 8601", package: "ietf-rfc-3339")`
-- `.product(name: "IETF RFC 3339 RFC 5322", package: "ietf-rfc-3339")`
+- `.product(name: "IETF RFC 3339 ISO 8601", package: "ietf-rfc-3339")`, which needs `traits: ["ISO_8601"]` on the `.package` line
+- `.product(name: "IETF RFC 3339 RFC 5322", package: "ietf-rfc-3339")`, which needs `traits: ["RFC_5322"]` on the `.package` line
 
 ## Products
 
