@@ -41,7 +41,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.3339` (enum)
 - `IETF.RFC.3339.DateTime` (struct)
 - `IETF.RFC.3339.DateTime.Error` (enum)
-- `IETF.RFC.3339.Offset` (enum)
+- `IETF.RFC.3339.Offset` (struct)
 - `IETF.RFC.3339.Offset.Error` (enum)
 - `IETF.RFC.3339.StringWrapper` (struct)
 - `IETF.RFC.3339.TimeWrapper` (struct)
