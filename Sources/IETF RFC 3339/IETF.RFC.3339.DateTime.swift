@@ -13,10 +13,19 @@ extension IETF.RFC.`3339` {
 
         public let precision: Int?
 
-        private init(__unchecked: Void, time: Calendar.Gregorian.Moment, offset: Offset, precision: Int?) {
+        public let isLeapSecond: Bool
+
+        private init(
+            __unchecked: Void,
+            time: Calendar.Gregorian.Moment,
+            offset: Offset,
+            precision: Int?,
+            isLeapSecond: Bool
+        ) {
             self.time = time
             self.offset = offset
             self.precision = precision
+            self.isLeapSecond = isLeapSecond
         }
 
         public init(time: Calendar.Gregorian.Moment, offset: Offset = .utc, precision: Cardinal? = nil) {
@@ -24,9 +33,49 @@ extension IETF.RFC.`3339` {
                 __unchecked: (),
                 time: time,
                 offset: offset,
-                precision: precision.map { Int(bitPattern: Swift.min($0, 9)) }
+                precision: precision.map { Int(bitPattern: Swift.min($0, 9)) },
+                isLeapSecond: false
             )
         }
+
+        public init(
+            leapSecondAfter second: Calendar.Gregorian.Moment,
+            offset: Offset = .utc,
+            precision: Cardinal? = nil
+        ) throws(Error) {
+            guard let time = Self.momentAfterLeapSecond(following: second, offset: offset) else {
+                let refused = Self(time: second, offset: offset, precision: precision)
+                throw Error.misplacedLeapSecond(refused.description)
+            }
+            self.init(
+                __unchecked: (),
+                time: time,
+                offset: offset,
+                precision: precision.map { Int(bitPattern: Swift.min($0, 9)) },
+                isLeapSecond: true
+            )
+        }
+    }
+}
+
+extension IETF.RFC.`3339`.DateTime {
+
+    private static func momentAfterLeapSecond(
+        following second: Calendar.Gregorian.Moment,
+        offset: IETF.RFC.`3339`.Offset
+    ) -> Calendar.Gregorian.Moment? {
+        let next = second.seconds + 1
+        let utc = next - Int128(offset.seconds)
+        guard utc % 86_400 == 0, Calendar.Gregorian.Moment(secondsSinceEpoch: Int(utc)).day == 1 else {
+            return nil
+        }
+        return Calendar.Gregorian.Moment(
+            Time.Instant(
+                _unchecked: (),
+                secondsSinceUnixEpoch: Int64(next),
+                nanosecondFraction: Int32(second.totalNanoseconds)
+            )
+        )
     }
 }
 
@@ -85,9 +134,8 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
         try Self.expect(codes, index: &index, code: ASCII.Code.colon)
         let minute = try Self.parseMinute(codes, index: &index)
         try Self.expect(codes, index: &index, code: ASCII.Code.colon)
-        guard let second = try Self.parseSecond(codes, index: &index) else {
-            throw Error.unsupportedLeapSecond(String(decoding: bytes, as: UTF8.self))
-        }
+        let second = try Self.parseSecond(codes, index: &index)
+        let isLeapSecond = second == 60
 
         var millisecond = 0
         var microsecond = 0
@@ -115,7 +163,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
                 day: day,
                 hour: hour,
                 minute: minute,
-                second: second,
+                second: Swift.min(second, 59),
                 millisecond: millisecond,
                 microsecond: microsecond,
                 nanosecond: nanosecond
@@ -124,7 +172,14 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
             throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
         }
 
-        self.init(__unchecked: (), time: time, offset: offset, precision: nil)
+        guard isLeapSecond else {
+            self.init(__unchecked: (), time: time, offset: offset, precision: nil, isLeapSecond: false)
+            return
+        }
+        guard let following = Self.momentAfterLeapSecond(following: time, offset: offset) else {
+            throw Error.misplacedLeapSecond(String(decoding: bytes, as: UTF8.self))
+        }
+        self.init(__unchecked: (), time: following, offset: offset, precision: nil, isLeapSecond: true)
     }
 }
 
@@ -179,7 +234,10 @@ extension IETF.RFC.`3339`.DateTime {
     }
 
     private static func writeMoment(of value: Self, _ append: (ASCII.Code) -> Void) {
-        let time = value.time
+        let time =
+            value.isLeapSecond
+            ? Calendar.Gregorian.Moment(secondsSinceEpoch: Int(value.time.seconds) - 1)
+            : value.time
         let year = min(max(Int(time.year), yearDomain.lowerBound), yearDomain.upperBound)
 
         write(year, width: 4, append)
@@ -194,9 +252,9 @@ extension IETF.RFC.`3339`.DateTime {
         append(ASCII.Code.colon)
         write(time.minute.value, width: 2, append)
         append(ASCII.Code.colon)
-        write(time.second.value, width: 2, append)
+        write(value.isLeapSecond ? 60 : Int(time.second.value), width: 2, append)
 
-        var fraction = time.totalNanoseconds
+        var fraction = value.time.totalNanoseconds
         var width = 9
         if let precision = value.precision {
             guard precision > 0 && precision <= 9 else { return }
@@ -361,12 +419,9 @@ extension IETF.RFC.`3339`.DateTime {
         return minute
     }
 
-    private static func parseSecond(_ codes: Codes, index: inout Int) throws(Error) -> Int? {
+    private static func parseSecond(_ codes: Codes, index: inout Int) throws(Error) -> Int {
         let second = try parseTwoDigits(codes, index: &index)
-        if second == 60 {
-            return nil
-        }
-        guard second >= 0 && second <= 59 else {
+        guard second >= 0 && second <= 60 else {
             throw Error.invalidSecond("\(second)")
         }
 

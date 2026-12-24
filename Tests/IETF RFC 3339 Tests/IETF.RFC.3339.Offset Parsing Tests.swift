@@ -37,8 +37,8 @@ struct `IETF.RFC.3339.Offset Parsing Tests` {
     }
 
     @Test
-    func `a leap second is refused with the whole text`() {
-        let text = "1990-12-31T23:59:60Z"
-        #expect(throws: IETF.RFC.`3339`.DateTime.Error.unsupportedLeapSecond(text)) { try IETF.RFC.`3339`.DateTime(text) }
+    func `a misplaced leap second is refused with the whole text`() {
+        let text = "1990-12-31T12:00:60Z"
+        #expect(throws: IETF.RFC.`3339`.DateTime.Error.misplacedLeapSecond(text)) { try IETF.RFC.`3339`.DateTime(text) }
     }
 }

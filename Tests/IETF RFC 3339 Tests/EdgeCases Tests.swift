@@ -48,10 +48,11 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
     @Suite
     struct `Leap Second` {
         @Test
-        func `Leap second on December 31 is refused`() {
-            #expect(throws: IETF.RFC.`3339`.DateTime.Error.unsupportedLeapSecond("1990-12-31T23:59:60Z")) {
-                _ = try IETF.RFC.`3339`.DateTime("1990-12-31T23:59:60Z")
-            }
+        func `Leap second on December 31 is read`() throws {
+            let dt = try IETF.RFC.`3339`.DateTime("1990-12-31T23:59:60Z")
+
+            #expect(dt.isLeapSecond)
+            #expect(String(dt) == "1990-12-31T23:59:60Z")
         }
 
         @Test
@@ -74,7 +75,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         }
 
         @Test
-        func `Leap second cannot be built to format`() {
+        func `A calendar moment has no second 60`() {
             #expect(throws: Calendar.Gregorian.Moment.Error.secondOutOfRange(60)) {
                 try Calendar.Gregorian.Moment(year: 2015, month: 6, day: 30, hour: 23, minute: 59, second: 60)
             }

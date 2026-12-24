@@ -80,7 +80,7 @@ extension `String Tests`.Test {
                 "2024-13-01T00:00:00Z",
                 "2024-02-30T00:00:00Z",
                 "2024-01-01T25:00:00Z",
-                "1990-12-31T23:59:60Z",
+                "1990-12-31T12:00:60Z",
             ]
 
             for timestamp in invalidTimestamps {

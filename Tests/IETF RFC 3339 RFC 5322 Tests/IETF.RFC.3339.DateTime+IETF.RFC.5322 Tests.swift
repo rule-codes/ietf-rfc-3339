@@ -10,6 +10,14 @@
     @Suite
     struct `IETF.RFC.3339.DateTime+IETF.RFC.5322 Tests` {
         @Test
+        func `a leap second becomes the second after it in RFC 5322`() throws {
+            let leap = try IETF.RFC.`3339`.DateTime("1990-12-31T15:59:60-08:00")
+            let next = try IETF.RFC.`3339`.DateTime("1990-12-31T16:00:00-08:00")
+
+            #expect(IETF.RFC.`5322`.DateTime(leap) == IETF.RFC.`5322`.DateTime(next))
+        }
+
+        @Test
         func `convert RFC3339 To RFC5322`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 15, hour: 12, minute: 30, second: 45)
             let rfc3339 = IETF.RFC.`3339`.DateTime(time: time, offset: .utc)

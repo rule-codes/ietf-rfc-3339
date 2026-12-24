@@ -111,10 +111,10 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
     @Suite
     struct `Parser Leap Second` {
         @Test
-        func `Parse leap second is refused`() {
-            #expect(throws: IETF.RFC.`3339`.DateTime.Error.unsupportedLeapSecond("2015-06-30T23:59:60Z")) {
-                _ = try IETF.RFC.`3339`.DateTime("2015-06-30T23:59:60Z")
-            }
+        func `Parse leap second`() throws {
+            let dt = try IETF.RFC.`3339`.DateTime("2015-06-30T23:59:60Z")
+
+            #expect(dt.isLeapSecond)
         }
     }
 

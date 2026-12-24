@@ -20,7 +20,7 @@ extension IETF.RFC.`3339`.DateTime {
 
         case invalidOffset(_ value: String)
 
-        case unsupportedLeapSecond(_ value: String)
+        case misplacedLeapSecond(_ value: String)
     }
 }
 
@@ -46,7 +46,7 @@ extension IETF.RFC.`3339`.DateTime.Error: CustomStringConvertible {
             return Self.message("Invalid minute: '", value, "' (must be 00-59)")
 
         case .invalidSecond(let value):
-            return Self.message("Invalid second: '", value, "' (must be 00-59)")
+            return Self.message("Invalid second: '", value, "' (must be 00-60)")
 
         case .invalidFraction(let value):
             return Self.message("Invalid fractional seconds: '", value, "'")
@@ -54,8 +54,12 @@ extension IETF.RFC.`3339`.DateTime.Error: CustomStringConvertible {
         case .invalidOffset(let value):
             return Self.message("Invalid timezone offset: '", value, "'")
 
-        case .unsupportedLeapSecond(let value):
-            return Self.message("Unsupported leap second: '", value, "' (days are a uniform 86,400 seconds, so the second must be 00-59)")
+        case .misplacedLeapSecond(let value):
+            return Self.message(
+                "A leap second cannot stand here: '",
+                value,
+                "' (second 60 is read only at 23:59:60 UTC on the last day of a month)"
+            )
         }
     }
 

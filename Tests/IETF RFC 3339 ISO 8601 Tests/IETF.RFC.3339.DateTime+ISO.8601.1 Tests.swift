@@ -10,6 +10,14 @@
     @Suite
     struct `IETF.RFC.3339.DateTime+ISO.8601 Tests` {
         @Test
+        func `a leap second becomes the second after it in ISO 8601`() throws {
+            let leap = try IETF.RFC.`3339`.DateTime("1990-12-31T23:59:60.5Z")
+            let next = try IETF.RFC.`3339`.DateTime("1991-01-01T00:00:00.5Z")
+
+            #expect(try ISO.`8601`.`1`.DateTime(leap) == ISO.`8601`.`1`.DateTime(next))
+        }
+
+        @Test
         func `convert RFC3339 To ISO8601`() throws {
             let time = try Calendar.Gregorian.Moment(
                 year: 2024,
