@@ -114,6 +114,7 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 3339"),
                 .product(name: "Binary", package: "binary"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],

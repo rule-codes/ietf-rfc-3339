@@ -38,6 +38,24 @@ extension IETF.RFC.`3339` {
             )
         }
 
+        public init(_ instant: Time.Instant, offset: Offset = .utc, precision: Cardinal? = nil) throws(Error) {
+            let local = Int128(instant.seconds) + Int128(offset.seconds)
+            guard Self.writableSeconds.contains(local) else {
+                throw Error.invalidYear(Self.outOfYears(local))
+            }
+            self.init(
+                time: Calendar.Gregorian.Moment(
+                    Time.Instant(
+                        _unchecked: (),
+                        secondsSinceUnixEpoch: Int64(local),
+                        nanosecondFraction: instant.nanoseconds
+                    )
+                ),
+                offset: offset,
+                precision: precision
+            )
+        }
+
         public init(
             leapSecondAfter second: Calendar.Gregorian.Moment,
             offset: Offset = .utc,
@@ -59,6 +77,14 @@ extension IETF.RFC.`3339` {
 }
 
 extension IETF.RFC.`3339`.DateTime {
+
+    private static var writableSeconds: ClosedRange<Int128> { -62_167_219_200...253_402_300_799 }
+
+    private static func outOfYears(_ local: Int128) -> String {
+        var text = local.description
+        text += " seconds from 1970-01-01T00:00:00 local time, outside the years 0000 to 9999"
+        return text
+    }
 
     private static func momentAfterLeapSecond(
         following second: Calendar.Gregorian.Moment,
