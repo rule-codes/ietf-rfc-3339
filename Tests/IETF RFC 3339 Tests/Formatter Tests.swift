@@ -31,7 +31,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         @Test
         func `Format with positive offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: 19800))
+            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: 19800))
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-11-22T14:30:00+05:30")
@@ -40,7 +40,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         @Test
         func `Format with negative offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -28800))
+            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -28800))
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-11-22T14:30:00-08:00")
@@ -70,7 +70,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             ]
 
             for (seconds, expected) in testCases {
-                let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: seconds))
+                let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: seconds))
                 let formatted = String(dateTime)
                 #expect(formatted == expected)
             }

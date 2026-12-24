@@ -10,10 +10,12 @@ struct `IETF.RFC.3339.Offset Parsing Tests` {
         text.utf8.map(Byte.init(bitPattern:))
     }
 
-    @Test(arguments: [
-        ("Z", Offset.utc), ("z", .utc), ("+00:00", .utc), ("-00:00", .unknownLocalOffset),
-        ("+05:30", .offset(seconds: 19_800)), ("-08:00", .offset(seconds: -28_800)), ("+23:59", .offset(seconds: 86_340)),
-    ])
+    @Test(
+        arguments: try [
+            ("Z", Offset.utc), ("z", .utc), ("+00:00", Offset(seconds: 0)), ("-00:00", .unknownLocalOffset),
+            ("+05:30", Offset(seconds: 19_800)), ("-08:00", Offset(seconds: -28_800)), ("+23:59", Offset(seconds: 86_340)),
+        ]
+    )
     func `an offset reads the same from text, from bytes and as a raw value`(text: String, offset: Offset) throws {
         #expect(try Offset(text) == offset)
         #expect(try Offset(ascii: Self.bytes(text)) == offset)

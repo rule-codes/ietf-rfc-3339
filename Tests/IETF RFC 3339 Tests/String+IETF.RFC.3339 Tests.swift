@@ -20,7 +20,7 @@ extension `String Tests` {
             let timestamp = "2024-11-22T14:30:00-08:00"
             let dt = try timestamp.rfc3339.parse()
 
-            #expect(dt.offset == .offset(seconds: -28800))
+            #expect(try dt.offset == .init(seconds: -28800))
         }
 
         @Test
@@ -106,7 +106,7 @@ extension `IETF.RFC.3339.TimeWrapper Tests` {
         @Test
         func `Time extension: format with explicit offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let formatted = time.rfc3339.format(offset: .offset(seconds: -28800))
+            let formatted = time.rfc3339.format(offset: try .init(seconds: -28800))
 
             #expect(formatted == "2024-11-22T14:30:00-08:00")
         }
@@ -130,7 +130,7 @@ extension `IETF.RFC.3339.TimeWrapper Tests` {
                 second: 0,
                 millisecond: 123
             )
-            let formatted = time.rfc3339.format(offset: .offset(seconds: 19800), precision: 3)
+            let formatted = time.rfc3339.format(offset: try .init(seconds: 19800), precision: 3)
 
             #expect(formatted == "2024-11-22T14:30:00.123+05:30")
         }

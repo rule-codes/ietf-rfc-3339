@@ -23,7 +23,7 @@ extension `IETF.RFC.3339.DateTime Tests` {
             )
             let dateTime = IETF.RFC.`3339`.DateTime(
                 time: time,
-                offset: .offset(seconds: 19800)
+                offset: try .init(seconds: 19800)
             )
 
             let viaASCII: [Byte] = dateTime.serialized
@@ -50,7 +50,7 @@ extension `IETF.RFC.3339.DateTime Tests` {
             )
             let dateTime = IETF.RFC.`3339`.DateTime(
                 time: time,
-                offset: .offset(seconds: -28800),
+                offset: try .init(seconds: -28800),
                 precision: 6
             )
 

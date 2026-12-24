@@ -1,31 +1,6 @@
-import Binary
 import Testing
 
 @testable import IETF_RFC_3339
-
-extension `IETF.RFC.3339.Offset Tests`.Test {
-    @Suite
-    struct `Serialization Totality` {
-        @Test
-        func `Out-of-range positive raw payload serializes to valid offset`() throws {
-
-            let offset = IETF.RFC.`3339`.Offset.offset(seconds: 100_000)
-            let wire = String(decoding: offset.serialized, as: UTF8.self)
-            let reparsed = try IETF.RFC.`3339`.Offset(wire)
-            #expect(wire == "+23:59")
-            #expect(reparsed.seconds == 23 * 3600 + 59 * 60)
-        }
-
-        @Test
-        func `Out-of-range negative raw payload serializes to valid offset`() throws {
-            let offset = IETF.RFC.`3339`.Offset.offset(seconds: -100_000)
-            let wire = String(decoding: offset.serialized, as: UTF8.self)
-            let reparsed = try IETF.RFC.`3339`.Offset(wire)
-            #expect(wire == "-23:59")
-            #expect(reparsed.seconds == -(23 * 3600 + 59 * 60))
-        }
-    }
-}
 
 extension `IETF.RFC.3339.DateTime Tests`.Test {
     @Suite
@@ -69,12 +44,5 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             _ = try IETF.RFC.`3339`.DateTime(wire)
         }
 
-        @Test
-        func `Raw offset payload round-trips through parse`() throws {
-            let time = try Calendar.Gregorian.Moment(year: 2024, month: 11, day: 22, hour: 14, minute: 30, second: 0)
-            let dt = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: 99_999))
-            let wire = String(dt)
-            _ = try IETF.RFC.`3339`.DateTime(wire)
-        }
     }
 }

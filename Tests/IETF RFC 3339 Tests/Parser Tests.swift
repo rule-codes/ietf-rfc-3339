@@ -29,22 +29,24 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         }
 
         @Test
-        func `Parse +00:00 as UTC`() throws {
+        func `Parse +00:00 as UTC the preferred reference point`() throws {
             let input = "2024-11-22T14:30:00+00:00"
             let dt = try IETF.RFC.`3339`.DateTime(input)
 
-            #expect(dt.offset == .utc)
+            #expect(try dt.offset == .init(seconds: 0))
+            #expect(dt.offset.isLocalOffsetKnown)
             #expect(dt.offset.seconds == 0)
         }
 
         @Test
-        func `Z and +00:00 are semantically identical`() throws {
+        func `Z and +00:00 name one instant and differ in what they say`() throws {
             let withZ = try IETF.RFC.`3339`.DateTime("2024-11-22T14:30:00Z")
             let withPlus = try IETF.RFC.`3339`.DateTime("2024-11-22T14:30:00+00:00")
 
-            #expect(withZ.offset == withPlus.offset)
+            #expect(withZ.offset != withPlus.offset)
             #expect(withZ.offset == .utc)
-            #expect(withPlus.offset == .utc)
+            #expect(try withPlus.offset == .init(seconds: 0))
+            #expect(Time.Instant(withZ) == Time.Instant(withPlus))
         }
     }
 
@@ -56,7 +58,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             let dt = try IETF.RFC.`3339`.DateTime(input)
 
             #expect(dt.time.year == 2024)
-            #expect(dt.offset == .offset(seconds: 19800))
+            #expect(try dt.offset == .init(seconds: 19800))
         }
 
         @Test
@@ -65,7 +67,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             let dt = try IETF.RFC.`3339`.DateTime(input)
 
             #expect(dt.time.year == 2024)
-            #expect(dt.offset == .offset(seconds: -28800))
+            #expect(try dt.offset == .init(seconds: -28800))
         }
 
         @Test

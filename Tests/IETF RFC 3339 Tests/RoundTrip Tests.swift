@@ -66,15 +66,15 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         }
 
         @Test
-        func `Round-trip +00:00 normalizes to Z`() throws {
+        func `Round-trip preserves +00:00 apart from Z`() throws {
             let input = "2024-11-22T14:30:00+00:00"
             let dt = try IETF.RFC.`3339`.DateTime(input)
 
-            #expect(dt.offset == .utc)
+            #expect(try dt.offset == .init(seconds: 0))
 
             let formatted = String(dt)
 
-            #expect(formatted == "2024-11-22T14:30:00Z")
+            #expect(formatted == "2024-11-22T14:30:00+00:00")
 
             let dt2 = try IETF.RFC.`3339`.DateTime(formatted)
             #expect(dt.offset == dt2.offset)

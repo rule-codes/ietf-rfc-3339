@@ -10,14 +10,15 @@ extension `IETF.RFC.3339.Offset Tests` {
         @Test
         func `Create offset from valid seconds`() throws {
             let offset = try IETF.RFC.`3339`.Offset(seconds: -28800)
-            #expect(offset == .offset(seconds: -28800))
+            #expect(try offset == .init(seconds: -28800))
             #expect(offset.seconds == -28800)
         }
 
         @Test
-        func `Create offset from zero seconds becomes UTC`() throws {
+        func `Create offset from zero seconds is +00:00 and not Z`() throws {
             let offset = try IETF.RFC.`3339`.Offset(seconds: 0)
-            #expect(offset == .utc)
+            #expect(offset != .utc)
+            #expect(offset.description == "+00:00")
             #expect(offset.seconds == 0)
         }
 
@@ -25,18 +26,18 @@ extension `IETF.RFC.3339.Offset Tests` {
         func `Maximum valid offset`() throws {
             let maxSeconds = 23 * 3600 + 59 * 60
             let offset = try IETF.RFC.`3339`.Offset(seconds: maxSeconds)
-            #expect(offset == .offset(seconds: 86340))
+            #expect(try offset == .init(seconds: 86340))
         }
 
         @Test
         func `Minimum valid offset`() throws {
             let minSeconds = -(23 * 3600 + 59 * 60)
             let offset = try IETF.RFC.`3339`.Offset(seconds: minSeconds)
-            #expect(offset == .offset(seconds: -86340))
+            #expect(try offset == .init(seconds: -86340))
         }
 
         @Test
-        func `Offset beyond maximum throws error`() {
+        func `Offset beyond maximum throws error`() throws {
             let tooLarge = 24 * 3600
             #expect(throws: IETF.RFC.`3339`.Offset.Error.self) {
                 _ = try IETF.RFC.`3339`.Offset(seconds: tooLarge)
@@ -44,7 +45,7 @@ extension `IETF.RFC.3339.Offset Tests` {
         }
 
         @Test
-        func `Offset beyond minimum throws error`() {
+        func `Offset beyond minimum throws error`() throws {
             let tooSmall = -(24 * 3600)
             #expect(throws: IETF.RFC.`3339`.Offset.Error.self) {
                 _ = try IETF.RFC.`3339`.Offset(seconds: tooSmall)
@@ -82,9 +83,9 @@ extension `IETF.RFC.3339.Offset Tests`.Test {
         }
 
         @Test
-        func `Numeric offset with zero seconds becomes UTC via init`() throws {
+        func `Numeric offset with zero seconds is apart from both unknown forms`() throws {
             let offset = try IETF.RFC.`3339`.Offset(seconds: 0)
-            #expect(offset == .utc)
+            #expect(offset != .utc)
             #expect(offset != .unknownLocalOffset)
         }
     }
@@ -102,16 +103,16 @@ extension `IETF.RFC.3339.Offset Tests`.Test {
         }
 
         @Test
-        func `Same numeric offsets are equal`() {
-            let offset1 = IETF.RFC.`3339`.Offset.offset(seconds: -28800)
-            let offset2 = IETF.RFC.`3339`.Offset.offset(seconds: -28800)
+        func `Same numeric offsets are equal`() throws {
+            let offset1 = try IETF.RFC.`3339`.Offset(seconds: -28800)
+            let offset2 = try IETF.RFC.`3339`.Offset(seconds: -28800)
             #expect(offset1 == offset2)
         }
 
         @Test
-        func `Different numeric offsets are not equal`() {
-            let offset1 = IETF.RFC.`3339`.Offset.offset(seconds: -28800)
-            let offset2 = IETF.RFC.`3339`.Offset.offset(seconds: 19800)
+        func `Different numeric offsets are not equal`() throws {
+            let offset1 = try IETF.RFC.`3339`.Offset(seconds: -28800)
+            let offset2 = try IETF.RFC.`3339`.Offset(seconds: 19800)
             #expect(offset1 != offset2)
         }
     }
@@ -129,17 +130,17 @@ extension `IETF.RFC.3339.Offset Tests`.Test {
         }
 
         @Test
-        func `isUTC false for non-zero offsets`() {
-            let offset = IETF.RFC.`3339`.Offset.offset(seconds: -28800)
+        func `isUTC false for non-zero offsets`() throws {
+            let offset = try IETF.RFC.`3339`.Offset(seconds: -28800)
             #expect(!offset.isUTC)
         }
 
         @Test
-        func `Seconds property for various offsets`() {
+        func `Seconds property for various offsets`() throws {
             #expect(IETF.RFC.`3339`.Offset.utc.seconds == 0)
             #expect(IETF.RFC.`3339`.Offset.unknownLocalOffset.seconds == 0)
-            #expect(IETF.RFC.`3339`.Offset.offset(seconds: 3600).seconds == 3600)
-            #expect(IETF.RFC.`3339`.Offset.offset(seconds: -28800).seconds == -28800)
+            #expect(try IETF.RFC.`3339`.Offset(seconds: 3600).seconds == 3600)
+            #expect(try IETF.RFC.`3339`.Offset(seconds: -28800).seconds == -28800)
         }
     }
 
@@ -159,14 +160,9 @@ extension `IETF.RFC.3339.Offset Tests`.Test {
             ]
 
             for (name, seconds) in timezones {
-                if seconds == 0 {
-                    let offset = try IETF.RFC.`3339`.Offset(seconds: seconds)
-                    #expect(offset == .utc, "Failed for \(name)")
-                } else {
-                    let offset = try IETF.RFC.`3339`.Offset(seconds: seconds)
-                    #expect(offset == .offset(seconds: seconds), "Failed for \(name)")
-                    #expect(offset.seconds == seconds, "Failed for \(name)")
-                }
+                let offset = try IETF.RFC.`3339`.Offset(seconds: seconds)
+                #expect(offset.seconds == seconds, "Failed for \(name)")
+                #expect(offset.isLocalOffsetKnown, "Failed for \(name)")
             }
         }
     }

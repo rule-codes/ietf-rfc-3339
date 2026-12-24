@@ -3,30 +3,52 @@ public import Binary
 
 extension IETF.RFC.`3339` {
 
-    public enum Offset: Equatable, Hashable {
+    public struct Offset: Equatable, Hashable {
 
-        case utc
-
-        case unknownLocalOffset
-
-        case offset(seconds: Int)
+        private let form: Form
     }
 }
 
 extension IETF.RFC.`3339`.Offset {
 
+    private enum Form: Equatable, Hashable {
+
+        case zulu
+
+        case unknownLocalOffset
+
+        case numeric(minutes: Int)
+    }
+}
+
+extension IETF.RFC.`3339`.Offset {
+
+    public static var utc: Self { Self(form: .zulu) }
+
+    public static var unknownLocalOffset: Self { Self(form: .unknownLocalOffset) }
+
     public var seconds: Int {
-        switch self {
-        case .utc, .unknownLocalOffset:
+        switch form {
+        case .zulu, .unknownLocalOffset:
             return 0
 
-        case .offset(let seconds):
-            return seconds
+        case .numeric(let minutes):
+            return minutes * 60
         }
     }
 
     public var isUTC: Bool {
         seconds == 0
+    }
+
+    public var isLocalOffsetKnown: Bool {
+        switch form {
+        case .zulu, .unknownLocalOffset:
+            return false
+
+        case .numeric:
+            return true
+        }
     }
 }
 
@@ -38,13 +60,11 @@ extension IETF.RFC.`3339`.Offset {
         guard seconds >= -maxOffset && seconds <= maxOffset else {
             throw Error.offsetOutOfRange(seconds)
         }
+        guard seconds.isMultiple(of: 60) else {
+            throw Error.notWholeMinutes(seconds)
+        }
 
-        self =
-            if seconds == 0 {
-                .utc
-            } else {
-                .offset(seconds: seconds)
-            }
+        self.init(form: .numeric(minutes: seconds / 60))
     }
 }
 
@@ -54,75 +74,39 @@ extension IETF.RFC.`3339`.Offset: ASCII.Serializable, Binary.Serializable {
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == ASCII.Code {
-        switch value {
-        case .utc:
-            buffer.append(ASCII.Code.Z)
-
-        case .unknownLocalOffset:
-            buffer.append(ASCII.Code.hyphen)
-            appendTwoDigits(&buffer, 0)
-            buffer.append(ASCII.Code.colon)
-            appendTwoDigits(&buffer, 0)
-
-        case .offset(let seconds):
-
-            let clamped = min(max(seconds, -Self.maxOffsetSeconds), Self.maxOffsetSeconds)
-            let sign: ASCII.Code = clamped >= 0 ? .plus : .hyphen
-            let absSeconds = abs(clamped)
-            let hours = absSeconds / 3600
-            let minutes = (absSeconds % 3600) / 60
-
-            buffer.append(sign)
-            appendTwoDigits(&buffer, hours)
-            buffer.append(ASCII.Code.colon)
-            appendTwoDigits(&buffer, minutes)
-        }
+        value.write { buffer.append($0) }
     }
-
-    private static var maxOffsetSeconds: Int { 23 * 3600 + 59 * 60 }
 
     public static func serialize<Buffer: RangeReplaceableCollection>(
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        serializeBytes(value, into: &buffer)
+        value.write { buffer.append($0.byte) }
     }
 
-    private static func serializeBytes<Buffer: RangeReplaceableCollection>(
-        _ offset: Self,
-        into buffer: inout Buffer
-    ) where Buffer.Element == Byte {
-        switch offset {
-        case .utc:
-            buffer.append(ASCII.Code.Z.byte)
+    private func write(_ append: (ASCII.Code) -> Void) {
+        switch form {
+        case .zulu:
+            append(ASCII.Code.Z)
 
         case .unknownLocalOffset:
-            buffer.append(ASCII.Code.hyphen.byte)
-            appendTwoDigits(&buffer, 0)
-            buffer.append(ASCII.Code.colon.byte)
-            appendTwoDigits(&buffer, 0)
+            Self.write(sign: .hyphen, minutes: 0, append)
 
-        case .offset(let seconds):
-
-            let clamped = min(max(seconds, -maxOffsetSeconds), maxOffsetSeconds)
-            let sign: ASCII.Code = clamped >= 0 ? .plus : .hyphen
-            let absSeconds = abs(clamped)
-            let hours = absSeconds / 3600
-            let minutes = (absSeconds % 3600) / 60
-
-            buffer.append(sign.byte)
-            appendTwoDigits(&buffer, hours)
-            buffer.append(ASCII.Code.colon.byte)
-            appendTwoDigits(&buffer, minutes)
+        case .numeric(let minutes):
+            Self.write(sign: minutes >= 0 ? .plus : .hyphen, minutes: abs(minutes), append)
         }
     }
 
-    private static func appendTwoDigits<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        _ value: Int
-    ) where Buffer.Element == ASCII.Code {
-        buffer.append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value / 10))))
-        buffer.append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value % 10))))
+    private static func write(sign: ASCII.Code, minutes: Int, _ append: (ASCII.Code) -> Void) {
+        append(sign)
+        writeTwoDigits(minutes / 60, append)
+        append(ASCII.Code.colon)
+        writeTwoDigits(minutes % 60, append)
+    }
+
+    private static func writeTwoDigits(_ value: Int, _ append: (ASCII.Code) -> Void) {
+        append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value / 10))))
+        append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value % 10))))
     }
 }
 
@@ -209,25 +193,17 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
             return .failure(.invalidFormat)
         }
 
-        let offsetSeconds = sign * (hours * 3600 + minutes * 60)
+        let total = sign * (hours * 60 + minutes)
 
-        if offsetSeconds == 0 {
-            return .success(sign == -1 ? .unknownLocalOffset : .utc)
+        if total == 0 && sign == -1 {
+            return .success(.unknownLocalOffset)
         }
 
-        return .success(.offset(seconds: offsetSeconds))
+        return .success(Self(form: .numeric(minutes: total)))
     }
 
     private static func digitValue(_ code: ASCII.Code) -> Int? {
         ASCII.Decimal.value(code).map(Int.init)
-    }
-
-    private static func appendTwoDigits<Buffer: RangeReplaceableCollection>(
-        _ buffer: inout Buffer,
-        _ value: Int
-    ) where Buffer.Element == Byte {
-        buffer.append(Byte(0x30 + UInt8(value / 10)))
-        buffer.append(Byte(0x30 + UInt8(value % 10)))
     }
 }
 
@@ -255,26 +231,9 @@ extension IETF.RFC.`3339`.Offset: CustomStringConvertible {
 extension IETF.RFC.`3339`.Offset {
 
     private var text: String {
-        switch self {
-        case .utc:
-            return "Z"
-
-        case .unknownLocalOffset:
-            return "-00:00"
-
-        case .offset(let seconds):
-            let clamped = min(max(seconds, -Self.maxOffsetSeconds), Self.maxOffsetSeconds)
-            let absSeconds = abs(clamped)
-            let hours = absSeconds / 3600
-            let minutes = (absSeconds % 3600) / 60
-            var text = clamped >= 0 ? "+" : "-"
-            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + hours / 10)))
-            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + hours % 10)))
-            text += ":"
-            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + minutes / 10)))
-            text.unicodeScalars.append(Unicode.Scalar(UInt8(0x30 + minutes % 10)))
-            return text
-        }
+        var text = ""
+        write { text.unicodeScalars.append(Unicode.Scalar($0.underlying)) }
+        return text
     }
 }
 

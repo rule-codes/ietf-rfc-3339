@@ -442,13 +442,8 @@ extension IETF.RFC.`3339`.DateTime {
 
         let offsetSeconds = sign * (offsetHour * 3600 + offsetMinute * 60)
 
-        if offsetSeconds == 0 {
-
-            if sign == -1 {
-                return .unknownLocalOffset
-            }
-
-            return .utc
+        if offsetSeconds == 0 && sign == -1 {
+            return .unknownLocalOffset
         }
 
         do throws(IETF.RFC.`3339`.Offset.Error) {

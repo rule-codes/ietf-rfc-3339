@@ -7,6 +7,8 @@ extension IETF.RFC.`3339`.Offset {
         case invalidFormat(_ value: String)
 
         case offsetOutOfRange(_ seconds: Int)
+
+        case notWholeMinutes(_ seconds: Int)
     }
 }
 
@@ -21,6 +23,9 @@ extension IETF.RFC.`3339`.Offset.Error: CustomStringConvertible {
 
         case .offsetOutOfRange(let seconds):
             return "Offset \(seconds) seconds is out of range (±23:59)"
+
+        case .notWholeMinutes(let seconds):
+            return "Offset \(seconds) seconds is not a whole number of minutes"
         }
     }
 }

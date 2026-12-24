@@ -88,7 +88,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             let input = "2024-01-01T00:00:00+23:59"
             let dt = try IETF.RFC.`3339`.DateTime(input)
 
-            #expect(dt.offset == .offset(seconds: 86340))
+            #expect(try dt.offset == .init(seconds: 86340))
         }
 
         @Test
@@ -96,13 +96,13 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             let input = "2024-01-01T00:00:00-23:59"
             let dt = try IETF.RFC.`3339`.DateTime(input)
 
-            #expect(dt.offset == .offset(seconds: -86340))
+            #expect(try dt.offset == .init(seconds: -86340))
         }
 
         @Test
         func `Format maximum positive offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: 86340))
+            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: 86340))
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-01-01T00:00:00+23:59")
@@ -111,7 +111,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
         @Test
         func `Format maximum negative offset`() throws {
             let time = try Calendar.Gregorian.Moment(year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0)
-            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: .offset(seconds: -86340))
+            let dateTime = IETF.RFC.`3339`.DateTime(time: time, offset: try .init(seconds: -86340))
             let formatted = String(dateTime)
 
             #expect(formatted == "2024-01-01T00:00:00-23:59")
@@ -125,7 +125,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             let minus = try IETF.RFC.`3339`.DateTime("2024-01-01T00:00:00-00:00")
 
             #expect(z.offset == .utc)
-            #expect(plus.offset == .utc)
+            #expect(try plus.offset == .init(seconds: 0))
             #expect(minus.offset == .unknownLocalOffset)
 
             #expect(z.offset.seconds == 0)
