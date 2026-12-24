@@ -58,7 +58,8 @@ extension IETF.RFC.`3339`.DateTime.Error: CustomStringConvertible {
             return Self.message(
                 "A leap second cannot stand here: '",
                 value,
-                "' (second 60 is read only at 23:59:60 UTC on the last day of a month)"
+                "' (second 60 is read at 23:59:60 UTC on the last day of a month, without a date at 23:59:60 UTC, "
+                    + "and in a partial-time, which has no offset, at minute 59)"
             )
         }
     }
