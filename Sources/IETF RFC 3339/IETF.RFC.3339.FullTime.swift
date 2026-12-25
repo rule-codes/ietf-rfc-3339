@@ -11,7 +11,8 @@ extension IETF.RFC.`3339` {
 
         public let offset: Offset
 
-        private init(partialTime: PartialTime, offset: Offset) {
+        @usableFromInline
+        internal init(partialTime: PartialTime, offset: Offset) {
             self.partialTime = partialTime
             self.offset = offset
         }
@@ -50,10 +51,12 @@ extension IETF.RFC.`3339`.FullTime: ASCII.Parseable {
 
     public typealias Error = IETF.RFC.`3339`.DateTime.Error
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
         try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         var reader = IETF.RFC.`3339`.Reader(bytes)
@@ -108,11 +111,13 @@ extension IETF.RFC.`3339`.FullTime: CustomStringConvertible {
 
 extension IETF.RFC.`3339`.FullTime {
 
+    @usableFromInline
     static func isLeapSecondPlace(after second: Calendar.Day.Time, offset: IETF.RFC.`3339`.Offset) -> Bool {
         let local = second.hour.value * 3600 + second.minute.value * 60 + Int(second.second.value)
         return (local + 1 - offset.seconds) % 86_400 == 0
     }
 
+    @inlinable
     static func read<Bytes>(
         _ reader: inout IETF.RFC.`3339`.Reader<Bytes>
     ) throws(Error) -> (IETF.RFC.`3339`.PartialTime, IETF.RFC.`3339`.Offset) {

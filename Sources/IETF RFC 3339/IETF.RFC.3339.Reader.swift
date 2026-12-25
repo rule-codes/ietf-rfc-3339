@@ -1,11 +1,14 @@
-internal import ASCII
+public import ASCII
 internal import Binary
 
 extension IETF.RFC.`3339` {
 
+    @usableFromInline
     struct Reader<Bytes: Swift::Collection> where Bytes.Element == Byte {
-        private(set) var rest: Bytes.SubSequence
+        @usableFromInline
+        var rest: Bytes.SubSequence
 
+        @inlinable
         init(_ bytes: Bytes) {
             rest = bytes[...]
         }
@@ -14,16 +17,20 @@ extension IETF.RFC.`3339` {
 
 extension IETF.RFC.`3339`.Reader {
 
+    @inlinable
     var isAtEnd: Bool { rest.isEmpty }
 
+    @inlinable
     var text: String { String(decoding: rest, as: UTF8.self) }
 
+    @inlinable
     mutating func take(_ code: ASCII.Code) -> Bool {
         guard rest.first == code.byte else { return false }
         rest = rest.dropFirst()
         return true
     }
 
+    @inlinable
     mutating func digit() -> Int? {
         guard let byte = rest.first else { return nil }
         let code: ASCII.Code
@@ -37,6 +44,7 @@ extension IETF.RFC.`3339`.Reader {
         return Int(value)
     }
 
+    @inlinable
     mutating func number(digits count: Int) -> Int? {
         var number = 0
         for _ in 0..<count {
@@ -46,6 +54,7 @@ extension IETF.RFC.`3339`.Reader {
         return number
     }
 
+    @inlinable
     mutating func twoDigits() throws(IETF.RFC.`3339`.DateTime.Error) -> Int {
         guard let number = number(digits: 2) else {
             throw .invalidFormat("expected two digits")
@@ -53,6 +62,7 @@ extension IETF.RFC.`3339`.Reader {
         return number
     }
 
+    @inlinable
     mutating func expect(_ code: ASCII.Code) throws(IETF.RFC.`3339`.DateTime.Error) {
         guard take(code) else {
             throw .invalidFormat("expected '\(Character(UnicodeScalar(code.underlying)))'")

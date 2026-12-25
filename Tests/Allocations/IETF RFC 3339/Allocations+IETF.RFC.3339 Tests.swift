@@ -30,6 +30,39 @@
             }
         }
 
+        @Test
+        func `FullDate init of an invalid text by hand`() {
+            // CEILING: The error carries the refused text, decoded from a view of the string that is not contiguous.
+            Self.record("IETF.RFC.`3339`.FullDate.init(_: some StringProtocol)", expected: 1) {
+                do throws(IETF.RFC.`3339`.DateTime.Error) {
+                    Benchmark.consume(try IETF.RFC.`3339`.FullDate("a"))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
+        @Test
+        func `FullDate init of an invalid raw value by hand`() {
+            // CEILING: The refusal inside makes an error that carries the text, as for a string, and then drops it.
+            Self.record("IETF.RFC.`3339`.FullDate.init(rawValue:)", expected: 1) {
+                Benchmark.consume(IETF.RFC.`3339`.FullDate(rawValue: "a"))
+            }
+        }
+
+        @Test
+        func `DateTime init of a misplaced leap second by hand`() throws {
+            let second = try IETF.RFC.`3339`.DateTime(Self.text).time
+            // CEILING: The error carries the text of the second before, which is longer than a string keeps in place.
+            Self.record("IETF.RFC.`3339`.DateTime.init(leapSecondAfter:offset:precision:)", expected: 1) {
+                do throws(IETF.RFC.`3339`.DateTime.Error) {
+                    Benchmark.consume(try IETF.RFC.`3339`.DateTime(leapSecondAfter: second))
+                } catch {
+                    Benchmark.consume(error)
+                }
+            }
+        }
+
         static let text: String = "2031-12-31T18:37:07Z"
 
         @Test

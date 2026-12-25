@@ -34,10 +34,12 @@ extension IETF.RFC.`3339`.PartialTime: ASCII.Parseable {
 
     public typealias Error = IETF.RFC.`3339`.DateTime.Error
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
         try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         var reader = IETF.RFC.`3339`.Reader(bytes)
@@ -99,6 +101,7 @@ extension IETF.RFC.`3339`.PartialTime {
         precision.map { Int(bitPattern: Swift.min($0, 9)) }
     }
 
+    @inlinable
     static func read<Bytes>(
         _ reader: inout IETF.RFC.`3339`.Reader<Bytes>
     ) throws(Error) -> Self {
@@ -135,6 +138,11 @@ extension IETF.RFC.`3339`.PartialTime {
             }
         }
 
+        return reading(hour: hour, minute: minute, second: second, nanoseconds: nanoseconds)
+    }
+
+    @usableFromInline
+    static func reading(hour: Int, minute: Int, second: Int, nanoseconds: Int) -> Self {
         let time = Calendar.Day.Time(
             hour: Time.Day.Hour(unchecked: Cardinal(UInt(hour))),
             minute: Time.Hour.Minute(unchecked: Cardinal(UInt(minute))),

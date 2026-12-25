@@ -15,7 +15,8 @@ extension IETF.RFC.`3339` {
 
         public let isLeapSecond: Bool
 
-        private init(
+        @usableFromInline
+        internal init(
             __unchecked: Void,
             time: Calendar.Gregorian.Moment,
             offset: Offset,
@@ -89,7 +90,8 @@ extension IETF.RFC.`3339`.DateTime {
         return text
     }
 
-    private static func momentAfterLeapSecond(
+    @usableFromInline
+    internal static func momentAfterLeapSecond(
         following second: Calendar.Gregorian.Moment,
         offset: IETF.RFC.`3339`.Offset
     ) -> Calendar.Gregorian.Moment? {
@@ -133,6 +135,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Serializable, Binary.Serializable {
 
 extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
         guard string.utf8.count >= 20 else {
             throw Error.invalidFormat(String(string))
@@ -140,6 +143,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
         try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
 

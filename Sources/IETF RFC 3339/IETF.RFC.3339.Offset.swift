@@ -119,6 +119,7 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
         }
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         let contiguous = bytes.withContiguousStorageIfAvailable { buffer in unsafe Self.parse(buffer) }
@@ -128,12 +129,8 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
         }
     }
 
-    fileprivate enum Mismatch: Swift::Error {
-        case empty
-        case invalidFormat
-    }
-
-    private static func parse<Bytes: Swift::Collection>(_ bytes: Bytes) -> Result<Self, Mismatch>
+    @inlinable
+    internal static func parse<Bytes: Swift::Collection>(_ bytes: Bytes) -> Result<Self, Mismatch>
     where Bytes.Element == Byte {
         var count = 0
         var codes: (ASCII.Code, ASCII.Code, ASCII.Code, ASCII.Code, ASCII.Code, ASCII.Code) = (.Z, .Z, .Z, .Z, .Z, .Z)
@@ -199,10 +196,11 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
             return .success(.unknownLocalOffset)
         }
 
-        return .success(Self(form: .numeric(minutes: total)))
+        return .success(Self.numeric(minutes: total))
     }
 
-    private static func digitValue(_ code: ASCII.Code) -> Int? {
+    @inlinable
+    internal static func digitValue(_ code: ASCII.Code) -> Int? {
         ASCII.Decimal.value(code).map(Int.init)
     }
 }
@@ -237,12 +235,10 @@ extension IETF.RFC.`3339`.Offset {
     }
 }
 
-extension IETF.RFC.`3339`.Offset.Mismatch {
+extension IETF.RFC.`3339`.Offset {
 
-    fileprivate func error(_ text: String) -> IETF.RFC.`3339`.Offset.Error {
-        switch self {
-        case .empty: .empty
-        case .invalidFormat: .invalidFormat(text)
-        }
+    @usableFromInline
+    static func numeric(minutes: Int) -> Self {
+        Self(form: .numeric(minutes: minutes))
     }
 }

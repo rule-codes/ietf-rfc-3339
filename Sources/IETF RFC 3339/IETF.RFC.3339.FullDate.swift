@@ -22,10 +22,12 @@ extension IETF.RFC.`3339`.FullDate: ASCII.Parseable {
 
     public typealias Error = IETF.RFC.`3339`.DateTime.Error
 
+    @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
         try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
     }
 
+    @inlinable
     public init<Bytes: Swift::Collection>(ascii bytes: Bytes) throws(Error)
     where Bytes.Element == Byte {
         var reader = IETF.RFC.`3339`.Reader(bytes)
@@ -87,6 +89,7 @@ extension IETF.RFC.`3339`.FullDate {
 
     static var yearDomain: ClosedRange<Int> { 0...9999 }
 
+    @inlinable
     static func read<Bytes>(
         _ reader: inout IETF.RFC.`3339`.Reader<Bytes>
     ) throws(Error) -> Calendar.Gregorian.Date {
@@ -101,7 +104,11 @@ extension IETF.RFC.`3339`.FullDate {
         }
         try reader.expect(ASCII.Code.hyphen)
         let day = try reader.twoDigits()
+        return try gregorian(year: year, month: month, day: day)
+    }
 
+    @usableFromInline
+    static func gregorian(year: Int, month: Int, day: Int) throws(Error) -> Calendar.Gregorian.Date {
         let gregorianMonth: Calendar.Gregorian.Month
         do throws(Calendar.Gregorian.Month.Error) {
             gregorianMonth = try Calendar.Gregorian.Month(month)
