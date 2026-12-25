@@ -49,6 +49,7 @@ let package = Package(
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Time", package: "time"),
                 .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
                 .product(name: "Calendar", package: "calendar"),
                 .product(name: "Calendar Gregorian", package: "calendar"),
                 .product(name: "Cardinal", package: "cardinal"),
