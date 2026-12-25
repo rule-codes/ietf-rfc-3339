@@ -5,7 +5,7 @@ public import Cardinal
 
 extension IETF.RFC.`3339` {
 
-    public struct FullTime: Hashable, Sendable {
+    public struct FullTime: Hashable {
 
         public let partialTime: PartialTime
 

@@ -10,7 +10,7 @@ extension IETF.RFC.`3339` {
 
         @inlinable
         init(_ bytes: Bytes) {
-            rest = bytes[...]
+            rest = bytes[bytes.startIndex...]
         }
     }
 }

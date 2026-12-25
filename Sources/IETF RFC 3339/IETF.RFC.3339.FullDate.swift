@@ -5,7 +5,7 @@ public import Calendar_Gregorian
 
 extension IETF.RFC.`3339` {
 
-    public struct FullDate: Hashable, Sendable {
+    public struct FullDate: Hashable {
 
         public let date: Calendar.Gregorian.Date
 

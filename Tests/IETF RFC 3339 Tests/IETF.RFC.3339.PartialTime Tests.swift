@@ -43,3 +43,25 @@ struct `IETF.RFC.3339.PartialTime Tests` {
         #expect(leap.description == "23:59:60")
     }
 }
+
+extension `IETF.RFC.3339.PartialTime Tests` {
+
+    @Test(arguments: ["23:20:50.52", "16:39:57", "12:00:27.87"])
+    func `a partial-time reads back from its raw value`(text: String) throws {
+        let value = try IETF.RFC.`3339`.PartialTime(text)
+        #expect(IETF.RFC.`3339`.PartialTime(rawValue: value.rawValue) == value)
+    }
+
+    @Test
+    func `a partial-time made from a time of day writes its fraction to the precision asked`() throws {
+        let time = try IETF.RFC.`3339`.PartialTime("23:20:50.52").time
+
+        #expect(IETF.RFC.`3339`.PartialTime(time).description == "23:20:50.52")
+        #expect(IETF.RFC.`3339`.PartialTime(time, precision: 3).description == "23:20:50.520")
+    }
+
+    @Test
+    func `a raw value that is no partial-time gives nothing`() {
+        #expect(IETF.RFC.`3339`.PartialTime(rawValue: "23:20:50.52Z") == nil)
+    }
+}

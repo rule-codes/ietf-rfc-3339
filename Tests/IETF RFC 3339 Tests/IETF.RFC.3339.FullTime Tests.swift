@@ -35,3 +35,22 @@ struct `IETF.RFC.3339.FullTime Tests` {
         }
     }
 }
+
+extension `IETF.RFC.3339.FullTime Tests` {
+
+    @Test(arguments: ["23:20:50.52Z", "16:39:57-08:00", "23:59:60Z", "12:00:27.87+00:20"])
+    func `a full-time writes to ASCII codes and reads back from its raw value`(text: String) throws {
+        let value = try IETF.RFC.`3339`.FullTime(text)
+
+        var codes: [ASCII.Code] = []
+        IETF.RFC.`3339`.FullTime.serialize(value, into: &codes)
+        #expect(codes.map(\.byte) == [Byte](utf8: text))
+
+        #expect(IETF.RFC.`3339`.FullTime(rawValue: value.rawValue) == value)
+    }
+
+    @Test
+    func `a raw value that is no full-time gives nothing`() {
+        #expect(IETF.RFC.`3339`.FullTime(rawValue: "12:00:27.87") == nil)
+    }
+}

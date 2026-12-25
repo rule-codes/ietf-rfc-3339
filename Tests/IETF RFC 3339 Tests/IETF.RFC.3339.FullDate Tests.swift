@@ -44,3 +44,23 @@ extension `IETF.RFC.3339.FullDate Tests` {
         }
     }
 }
+
+extension `IETF.RFC.3339.FullDate Tests` {
+
+    @Test(arguments: ["1985-04-12", "1996-12-19", "1937-01-01"])
+    func `a full-date writes to ASCII codes and reads back from its raw value`(text: String) throws {
+        let value = try IETF.RFC.`3339`.FullDate(text)
+
+        var codes: [ASCII.Code] = []
+        IETF.RFC.`3339`.FullDate.serialize(value, into: &codes)
+        #expect(codes.map(\.byte) == [Byte](utf8: text))
+
+        #expect(value.rawValue == text)
+        #expect(IETF.RFC.`3339`.FullDate(rawValue: value.rawValue) == value)
+    }
+
+    @Test
+    func `a raw value that is no full-date gives nothing`() {
+        #expect(IETF.RFC.`3339`.FullDate(rawValue: "1990-02-31") == nil)
+    }
+}

@@ -6,7 +6,7 @@ public import Cardinal
 
 extension IETF.RFC.`3339` {
 
-    public struct PartialTime: Hashable, Sendable {
+    public struct PartialTime: Hashable {
 
         public let time: Calendar.Day.Time
 
