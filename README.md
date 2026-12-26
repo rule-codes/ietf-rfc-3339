@@ -14,6 +14,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "IETF RFC 3339 ISO 8601", package: "ietf-rfc-3339")`, which needs `traits: ["ISO_8601"]` on the `.package` line
 - `.product(name: "IETF RFC 3339 RFC 5322", package: "ietf-rfc-3339")`, which needs `traits: ["RFC_5322"]` on the `.package` line
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
+
+`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `IETF RFC 3339` (library)
@@ -41,8 +57,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IETF.RFC.3339` (enum)
 - `IETF.RFC.3339.DateTime` (struct)
 - `IETF.RFC.3339.DateTime.Error` (enum)
+- `IETF.RFC.3339.FullDate` (struct)
+- `IETF.RFC.3339.FullDate.Error` (typealias)
+- `IETF.RFC.3339.FullTime` (struct)
+- `IETF.RFC.3339.FullTime.Error` (typealias)
 - `IETF.RFC.3339.Offset` (struct)
 - `IETF.RFC.3339.Offset.Error` (enum)
+- `IETF.RFC.3339.PartialTime` (struct)
+- `IETF.RFC.3339.PartialTime.Error` (typealias)
 - `IETF.RFC.3339.StringWrapper` (struct)
 
 ## Left out
