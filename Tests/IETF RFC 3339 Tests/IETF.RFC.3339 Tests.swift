@@ -97,4 +97,16 @@ struct `IETF.RFC.3339 Tests` {
         let byInstant = try texts.map { (text: $0, instant: try Self.instant($0)) }.sorted { $0.instant < $1.instant }
         #expect(texts.sorted() == byInstant.map(\.text))
     }
+
+    @Test(arguments: [0, 19_800, -14_400])
+    func `what is written with one offset and one precision sorts as its instants do`(offset: Int) throws {
+        let instants = try [
+            "2024-01-01T00:00:00.1Z", "1999-12-31T23:59:59.99Z", "2024-01-01T00:00:00Z", "2024-01-01T00:00:00.09Z",
+            "2024-10-01T00:00:00Z", "0999-01-01T00:00:00Z",
+        ].map(Self.instant)
+        let write = { (instant: Time.Instant) in
+            try DateTime(instant, offset: Offset(seconds: offset), precision: 2).description
+        }
+        #expect(try instants.map(write).sorted() == instants.sorted().map(write))
+    }
 }
