@@ -46,6 +46,7 @@
       "code": ["IETF.RFC.3339.FullDate.init", "IETF.RFC.3339.FullDate.description"],
       "tests": ["a full-date reads and writes back", "a text that is no full-date is refused", "a year of two or three digits is refused"]
     },
+    {"clauses": ["rule partial-time"], "code": ["IETF.RFC.3339.PartialTime.init", "IETF.RFC.3339.PartialTime.description"], "tests": ["a partial-time reads and writes back", "a text that is no partial-time is refused", "a leap second of another offset is made after second 59 of any minute"]},
     {
       "clauses": ["rule time-secfrac"],
       "code": ["IETF.RFC.3339.PartialTime.init", "IETF.RFC.3339.PartialTime.description"],
@@ -109,7 +110,7 @@
       "why": "It leaves to a site whether it writes times in UTC only, to hide its local time zone."
     },
     {
-      "clauses": ["section A", "rule date-decade", "rule date-subdecade", "rule date-year", "rule date-wday", "rule datepart-fullyear", "rule datepart-wkyear", "rule datespec-full", "rule datespec-year", "rule datespec-week", "rule datespec-yday", "rule date", "rule time-fraction", "rule time-zone", "rule timespec-hour", "rule timespec-base", "rule time", "rule iso-date-time", "rule dur-second", "rule dur-minute", "rule dur-hour", "rule dur-time", "rule dur-day", "rule dur-month", "rule dur-year", "rule dur-date", "rule period-explicit", "rule period-start", "rule period-end", "rule period"],
+      "clauses": ["section A", "rule date-decade", "rule date-subdecade", "rule date-year", "rule date-wday", "rule datepart-fullyear", "rule datepart-wkyear", "rule datespec-full", "rule datespec-year", "rule datespec-week", "rule datespec-yday", "rule date", "rule time-fraction", "rule time-zone", "rule timespec-hour", "rule timespec-base", "rule time", "rule iso-date-time", "rule dur-week", "rule duration", "rule dur-second", "rule dur-minute", "rule dur-hour", "rule dur-time", "rule dur-day", "rule dur-month", "rule dur-year", "rule dur-date", "rule period-explicit", "rule period-start", "rule period-end", "rule period"],
       "reason": "another package",
       "package": "rule-codes/iso-8601-1, by the present edition of ISO 8601, which writes a year with four digits; the RFC calls this grammar informational"
     },
@@ -117,16 +118,6 @@
       "clauses": ["rule datepart-ptyear", "rule dateopt-century", "rule dateopt-fullyear", "rule dateopt-year", "rule dateopt-month", "rule dateopt-week", "rule datespec-month", "rule datespec-mday", "rule datespec-wday", "rule timeopt-hour", "rule timeopt-minute", "rule timespec-minute", "rule timespec-second"],
       "reason": "obsolete",
       "why": "Forms with a hyphen in place of a missing part. ISO 8601 dropped them in its edition of 2004."
-    },
-    {
-      "clauses": ["rule dur-week", "rule duration"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#358"
-    },
-    {
-      "clauses": ["rule partial-time"],
-      "reason": "not done yet",
-      "issue": "rule-codes/Issues#357"
     },
     {
       "clauses": ["section B", "rule cent"],

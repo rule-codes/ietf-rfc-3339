@@ -4,7 +4,7 @@ import Testing
 @Suite
 struct `IETF.RFC.3339.PartialTime Tests` {
 
-    @Test(arguments: ["23:20:50.52", "00:00:00", "23:59:59", "23:59:60", "09:59:60"])
+    @Test(arguments: ["23:20:50.52", "00:00:00", "23:59:59", "23:59:60", "09:59:60", "05:29:60", "12:00:60"])
     func `a partial-time reads and writes back`(text: String) throws {
         let value = try IETF.RFC.`3339`.PartialTime(text)
         #expect(value.description == text)
@@ -19,7 +19,7 @@ struct `IETF.RFC.3339.PartialTime Tests` {
         #expect(codes.map(\.byte) == [Byte](utf8: text))
     }
 
-    @Test(arguments: ["24:00:00", "23:20", "23:20:50Z", "23:20:50.", "1:20:50", "12:00:60", "23:20:61", ""])
+    @Test(arguments: ["24:00:00", "23:20", "23:20:50Z", "23:20:50.", "1:20:50", "23:20:61", ""])
     func `a text that is no partial-time is refused`(text: String) {
         #expect(throws: IETF.RFC.`3339`.DateTime.Error.self) {
             try IETF.RFC.`3339`.PartialTime(text)
@@ -27,10 +27,12 @@ struct `IETF.RFC.3339.PartialTime Tests` {
     }
 
     @Test
-    func `a second 60 with another minute than 59 is refused as a misplaced leap second`() {
-        #expect(throws: IETF.RFC.`3339`.DateTime.Error.misplacedLeapSecond("12:00:60")) {
-            try IETF.RFC.`3339`.PartialTime("12:00:60")
-        }
+    func `a leap second of another offset is made after second 59 of any minute`() throws {
+        let before = try IETF.RFC.`3339`.PartialTime("05:29:59")
+        let leap = try IETF.RFC.`3339`.PartialTime(leapSecondAfter: before.time)
+
+        #expect(leap.description == "05:29:60")
+        #expect(leap == (try IETF.RFC.`3339`.PartialTime("05:29:60")))
     }
 
     @Test
@@ -68,8 +70,8 @@ extension `IETF.RFC.3339.PartialTime Tests` {
 
 extension `IETF.RFC.3339.PartialTime Tests` {
 
-    @Test(arguments: [("23:20:59", "23:20:59"), ("23:59:58", "23:59:58"), ("12:00:00.5", "12:00:00.500")])
-    func `a leap second cannot be made after another second than 59 of minute 59`(text: String, written: String) throws {
+    @Test(arguments: [("23:20:58", "23:20:58"), ("23:59:58", "23:59:58"), ("12:00:00.5", "12:00:00.500")])
+    func `a leap second cannot be made after another second than 59`(text: String, written: String) throws {
         let time = try IETF.RFC.`3339`.PartialTime(text).time
         #expect(throws: IETF.RFC.`3339`.DateTime.Error.misplacedLeapSecond(written)) {
             try IETF.RFC.`3339`.PartialTime(leapSecondAfter: time, precision: text == written ? nil : 3)

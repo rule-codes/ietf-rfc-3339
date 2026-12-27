@@ -23,7 +23,7 @@ extension IETF.RFC.`3339`.PartialTime {
     }
 
     public init(leapSecondAfter second: Calendar.Day.Time, precision: Cardinal? = nil) throws(Error) {
-        guard second.minute.value == 59, second.second.value == 59 else {
+        guard second.second.value == 59 else {
             throw Error.misplacedLeapSecond(Self(second, precision: precision).description)
         }
         self.init(time: second, precision: Self.digits(precision), isLeapSecond: true)
@@ -46,9 +46,6 @@ extension IETF.RFC.`3339`.PartialTime: ASCII.Parseable {
         let value = try Self.read(&reader)
         guard reader.isAtEnd else {
             throw Error.invalidFormat(String(decoding: bytes, as: UTF8.self))
-        }
-        guard !value.isLeapSecond || value.time.minute.value == 59 else {
-            throw Error.misplacedLeapSecond(String(decoding: bytes, as: UTF8.self))
         }
         self = value
     }
