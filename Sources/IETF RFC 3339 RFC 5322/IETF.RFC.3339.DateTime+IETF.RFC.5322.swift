@@ -8,8 +8,8 @@
     extension IETF.RFC.`5322`.DateTime {
 
         public init(_ rfc3339: IETF.RFC.`3339`.DateTime) {
-            let instant = Int(Time.Instant(rfc3339).seconds)
-            let offset = rfc3339.offset.seconds
+            let instant = Time.Instant(rfc3339).seconds
+            let offset = Int64(rfc3339.offset.seconds)
             let localOffset: IETF.RFC.`5322`.DateTime.LocalOffset =
                 rfc3339.offset.isLocalOffsetKnown ? .known : .unknown
             guard rfc3339.isLeapSecond else {
@@ -49,14 +49,14 @@
 
             if rfc5322.isLeapSecond {
                 let before = Calendar.Gregorian.Moment(
-                    secondsSinceEpoch: rfc5322.secondsSinceEpoch - 1 + offset.seconds
+                    secondsSinceEpoch: rfc5322.secondsSinceEpoch - 1 + Int64(offset.seconds)
                 )
                 try self.init(leapSecondAfter: before, offset: offset)
                 return
             }
 
             try self.init(
-                time: Calendar.Gregorian.Moment(secondsSinceEpoch: rfc5322.secondsSinceEpoch + offset.seconds),
+                time: Calendar.Gregorian.Moment(secondsSinceEpoch: rfc5322.secondsSinceEpoch + Int64(offset.seconds)),
                 offset: offset
             )
         }
