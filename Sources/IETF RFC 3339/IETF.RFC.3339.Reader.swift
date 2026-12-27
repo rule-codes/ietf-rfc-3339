@@ -49,7 +49,7 @@ extension IETF.RFC.`3339`.Reader {
         var number = 0
         for _ in 0..<count {
             guard let value = digit() else { return nil }
-            number = number * 10 + value
+            number = number &* 10 &+ value
         }
         return number
     }
@@ -75,16 +75,12 @@ extension IETF.RFC.`3339` {
     static func write(_ value: Int, width: Int, _ append: (ASCII.Code) -> Void) {
         var divisor = 1
         var digits = 1
-        while value / divisor >= 10 {
-            divisor *= 10
-            digits += 1
-        }
         while digits < width {
-            append(ASCII.Code.`0`)
+            divisor &*= 10
             digits += 1
         }
         while divisor > 0 {
-            append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value / divisor % 10))))
+            append(ASCII.Code(unchecked: Byte(0x30 &+ UInt8(truncatingIfNeeded: (value / divisor).magnitude % 10))))
             divisor /= 10
         }
     }

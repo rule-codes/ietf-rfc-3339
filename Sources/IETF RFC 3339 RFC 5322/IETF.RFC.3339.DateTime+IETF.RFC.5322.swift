@@ -7,7 +7,7 @@
 
     extension IETF.RFC.`5322`.DateTime {
 
-        public init(_ rfc3339: IETF.RFC.`3339`.DateTime) {
+        public init(_ rfc3339: IETF.RFC.`3339`.DateTime) throws(Error) {
             let instant = Time.Instant(rfc3339).seconds
             let offset = Int64(rfc3339.offset.seconds)
             let localOffset: IETF.RFC.`5322`.DateTime.LocalOffset =
@@ -21,15 +21,11 @@
                 return
             }
             let before = IETF.RFC.`5322`.DateTime(
-                secondsSinceEpoch: instant - 1,
+                secondsSinceEpoch: instant &- 1,
                 timezoneOffsetSeconds: offset,
                 localOffset: localOffset
             )
-            do throws(IETF.RFC.`5322`.DateTime.Error) {
-                try self.init(leapSecondAfter: before)
-            } catch {
-                preconditionFailure("RFC 3339 holds a leap second only where RFC 5322 does")
-            }
+            try self.init(leapSecondAfter: before)
         }
     }
 
@@ -47,16 +43,13 @@
                 }
             }
 
-            if rfc5322.isLeapSecond {
-                let before = Calendar.Gregorian.Moment(
-                    secondsSinceEpoch: rfc5322.secondsSinceEpoch - 1 + Int64(offset.seconds)
-                )
-                try self.init(leapSecondAfter: before, offset: offset)
+            let local = Int128(rfc5322.secondsSinceEpoch) &+ Int128(offset.seconds)
+            guard rfc5322.isLeapSecond else {
+                try self.init(time: Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(clamping: local)), offset: offset)
                 return
             }
-
             try self.init(
-                time: Calendar.Gregorian.Moment(secondsSinceEpoch: rfc5322.secondsSinceEpoch + Int64(offset.seconds)),
+                leapSecondAfter: Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(clamping: local &- 1)),
                 offset: offset
             )
         }

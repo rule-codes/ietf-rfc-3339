@@ -48,13 +48,7 @@ extension IETF.RFC.`3339` {
                 throw Error.invalidYear(Self.outOfYears(local))
             }
             try self.init(
-                time: Calendar.Gregorian.Moment(
-                    Time.Instant(
-                        _unchecked: (),
-                        secondsSinceUnixEpoch: Int64(local),
-                        nanosecondFraction: instant.nanoseconds
-                    )
-                ),
+                time: Calendar.Gregorian.Moment(Self.instant(seconds: local, nanoseconds: Int(instant.nanoseconds))),
                 offset: offset,
                 precision: precision
             )
@@ -95,19 +89,21 @@ extension IETF.RFC.`3339`.DateTime {
         following second: Calendar.Gregorian.Moment,
         offset: IETF.RFC.`3339`.Offset
     ) -> Calendar.Gregorian.Moment? {
-        let next = second.seconds + 1
-        let utc = next - Int128(offset.seconds)
+        let next = second.seconds &+ 1
+        let utc = next &- Int128(offset.seconds)
         guard IETF.RFC.`3339`.FullTime.isLeapSecondPlace(after: Calendar.Day.Time(second), offset: offset),
-            Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(utc)).day == 1
+            Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(truncatingIfNeeded: utc)).day == 1
         else {
             return nil
         }
-        return Calendar.Gregorian.Moment(
-            Time.Instant(
-                _unchecked: (),
-                secondsSinceUnixEpoch: Int64(next),
-                nanosecondFraction: Int32(second.totalNanoseconds)
-            )
+        return Calendar.Gregorian.Moment(instant(seconds: next, nanoseconds: second.totalNanoseconds))
+    }
+
+    fileprivate static func instant(seconds: Int128, nanoseconds: Int) -> Time.Instant {
+        Time.Instant(
+            _unchecked: (),
+            secondsSinceUnixEpoch: Int64(truncatingIfNeeded: seconds),
+            nanosecondFraction: Int32(bitPattern: UInt32(truncatingIfNeeded: nanoseconds) % 1_000_000_000)
         )
     }
 }
@@ -198,10 +194,9 @@ extension IETF.RFC.`3339`.DateTime: CustomStringConvertible {
 extension Time.Instant {
 
     public init(_ dateTime: IETF.RFC.`3339`.DateTime) {
-        self.init(
-            _unchecked: (),
-            secondsSinceUnixEpoch: Int64(dateTime.time.seconds - Int128(dateTime.offset.seconds)),
-            nanosecondFraction: Int32(dateTime.time.totalNanoseconds)
+        self = IETF.RFC.`3339`.DateTime.instant(
+            seconds: dateTime.time.seconds &- Int128(dateTime.offset.seconds),
+            nanoseconds: dateTime.time.totalNanoseconds
         )
     }
 }
@@ -221,7 +216,7 @@ extension IETF.RFC.`3339`.DateTime {
     private static func writeMoment(of value: Self, _ append: (ASCII.Code) -> Void) {
         let time =
             value.isLeapSecond
-            ? Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(value.time.seconds) - 1)
+            ? Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(truncatingIfNeeded: value.time.seconds) &- 1)
             : value.time
 
         IETF.RFC.`3339`.FullDate.write(time.date, append)

@@ -113,8 +113,8 @@ extension IETF.RFC.`3339`.FullTime {
 
     @usableFromInline
     static func isLeapSecondPlace(after second: Calendar.Day.Time, offset: IETF.RFC.`3339`.Offset) -> Bool {
-        let local = second.hour.value * 3600 + second.minute.value * 60 + Int(second.second.value)
-        return (local + 1 - offset.seconds) % 86_400 == 0
+        let local = second.hour.value &* 3600 &+ second.minute.value &* 60 &+ second.second.value
+        return (local &+ 1 &- offset.seconds) % 86_400 == 0
     }
 
     @inlinable

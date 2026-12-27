@@ -33,7 +33,7 @@ extension IETF.RFC.`3339`.Offset {
             return 0
 
         case .numeric(let minutes):
-            return minutes * 60
+            return minutes &* 60
         }
     }
 
@@ -93,20 +93,15 @@ extension IETF.RFC.`3339`.Offset: ASCII.Serializable, Binary.Serializable {
             Self.write(sign: .hyphen, minutes: 0, append)
 
         case .numeric(let minutes):
-            Self.write(sign: minutes >= 0 ? .plus : .hyphen, minutes: abs(minutes), append)
+            Self.write(sign: minutes >= 0 ? .plus : .hyphen, minutes: Int(bitPattern: minutes.magnitude), append)
         }
     }
 
     private static func write(sign: ASCII.Code, minutes: Int, _ append: (ASCII.Code) -> Void) {
         append(sign)
-        writeTwoDigits(minutes / 60, append)
+        IETF.RFC.`3339`.write(minutes / 60, width: 2, append)
         append(ASCII.Code.colon)
-        writeTwoDigits(minutes % 60, append)
-    }
-
-    private static func writeTwoDigits(_ value: Int, _ append: (ASCII.Code) -> Void) {
-        append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value / 10))))
-        append(ASCII.Code(unchecked: Byte(0x30 + UInt8(value % 10))))
+        IETF.RFC.`3339`.write(minutes % 60, width: 2, append)
     }
 }
 
@@ -183,14 +178,14 @@ extension IETF.RFC.`3339`.Offset: ASCII.Parseable {
             return .failure(.invalidFormat)
         }
 
-        let hours = h1 * 10 + h2
-        let minutes = m1 * 10 + m2
+        let hours = h1 &* 10 &+ h2
+        let minutes = m1 &* 10 &+ m2
 
         guard hours <= 23 && minutes <= 59 else {
             return .failure(.invalidFormat)
         }
 
-        let total = sign * (hours * 60 + minutes)
+        let total = sign &* (hours &* 60 &+ minutes)
 
         if total == 0 && sign == -1 {
             return .success(.unknownLocalOffset)

@@ -65,3 +65,35 @@ extension `IETF.RFC.3339.PartialTime Tests` {
         #expect(IETF.RFC.`3339`.PartialTime(rawValue: "23:20:50.52Z") == nil)
     }
 }
+
+extension `IETF.RFC.3339.PartialTime Tests` {
+
+    @Test(arguments: [("23:20:59", "23:20:59"), ("23:59:58", "23:59:58"), ("12:00:00.5", "12:00:00.500")])
+    func `a leap second cannot be made after another second than 59 of minute 59`(text: String, written: String) throws {
+        let time = try IETF.RFC.`3339`.PartialTime(text).time
+        #expect(throws: IETF.RFC.`3339`.DateTime.Error.misplacedLeapSecond(written)) {
+            try IETF.RFC.`3339`.PartialTime(leapSecondAfter: time, precision: text == written ? nil : 3)
+        }
+    }
+
+    @Test(arguments: [
+        ("00:00:00.000000001", 1), ("00:00:00.1", 100_000_000), ("00:00:00.012", 12_000_000),
+        ("00:00:00.999999999", 999_999_999), ("00:00:00.00000999", 9_990),
+    ])
+    func `a fraction is read to the nanosecond and written without its last zeros`(text: String, nanoseconds: Int) throws {
+        let value = try IETF.RFC.`3339`.PartialTime(text)
+        #expect(value.time.totalNanoseconds == nanoseconds)
+        #expect(value.description == text)
+    }
+
+    @Test
+    func `each precision from 0 to 9 writes that many digits, cut and not rounded`() throws {
+        let time = try IETF.RFC.`3339`.PartialTime("09:08:07.987654321").time
+        let digits = "987654321"
+        #expect(IETF.RFC.`3339`.PartialTime(time, precision: 0).description == "09:08:07")
+        for count in 1...9 {
+            let written = IETF.RFC.`3339`.PartialTime(time, precision: Cardinal(UInt(count))).description
+            #expect(written == "09:08:07." + digits.prefix(count))
+        }
+    }
+}

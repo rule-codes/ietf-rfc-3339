@@ -98,28 +98,31 @@ extension IETF.RFC.`3339`.FullDate {
             throw Error.invalidYear(start.text)
         }
         try reader.expect(ASCII.Code.hyphen)
-        let month = try reader.twoDigits()
-        guard month >= 1 && month <= 12 else {
-            throw Error.invalidMonth("\(month)")
-        }
+        let month = try Self.month(try reader.twoDigits())
         try reader.expect(ASCII.Code.hyphen)
         let day = try reader.twoDigits()
         return try gregorian(year: year, month: month, day: day)
     }
 
     @usableFromInline
-    static func gregorian(year: Int, month: Int, day: Int) throws(Error) -> Calendar.Gregorian.Date {
-        let gregorianMonth: Calendar.Gregorian.Month
+    static func month(_ number: Int) throws(Error) -> Calendar.Gregorian.Month {
         do throws(Calendar.Gregorian.Month.Error) {
-            gregorianMonth = try Calendar.Gregorian.Month(month)
+            return try Calendar.Gregorian.Month(number)
         } catch {
-            throw Error.invalidMonth("\(month)")
+            throw Error.invalidMonth("\(number)")
         }
+    }
 
+    @usableFromInline
+    static func gregorian(
+        year: Int,
+        month: Calendar.Gregorian.Month,
+        day: Int
+    ) throws(Error) -> Calendar.Gregorian.Date {
         do throws(Calendar.Gregorian.Month.Day.Error) {
-            return try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(rawValue: year), month: gregorianMonth, day: day)
+            return try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(rawValue: year), month: month, day: day)
         } catch {
-            throw Error.invalidDay("\(day) for month \(month), year \(year)")
+            throw Error.invalidDay("\(day) for month \(Int(month)), year \(year)")
         }
     }
 

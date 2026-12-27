@@ -51,5 +51,15 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
                 try IETF.RFC.`3339`.DateTime(instant, offset: offset)
             }
         }
+
+        @Test(arguments: [
+            ("0000-01-01T00:00:00+23:59", -62_167_305_540), ("0000-01-01T00:00:00-23:59", -62_167_132_860),
+            ("9999-12-31T23:59:59+23:59", 253_402_214_459), ("9999-12-31T23:59:59-23:59", 253_402_387_139),
+        ])
+        func `the first and last local times have their instant at the largest offsets`(text: String, seconds: Int64) throws {
+            let value = try IETF.RFC.`3339`.DateTime(text)
+            #expect(Time.Instant(value).seconds == seconds)
+            #expect(try IETF.RFC.`3339`.DateTime(Time.Instant(value), offset: value.offset) == value)
+        }
     }
 }

@@ -64,3 +64,21 @@ extension `IETF.RFC.3339.FullDate Tests` {
         #expect(IETF.RFC.`3339`.FullDate(rawValue: "1990-02-31") == nil)
     }
 }
+
+extension `IETF.RFC.3339.FullDate Tests` {
+
+    @Test(arguments: [-1, 10_000])
+    func `a date outside the years 0 to 9999 is refused with its year`(year: Int) throws {
+        let date = try Calendar.Gregorian.Moment(year: year, month: 1, day: 1, hour: 0, minute: 0, second: 0).date
+        #expect(throws: IETF.RFC.`3339`.DateTime.Error.invalidYear(year.description)) {
+            try IETF.RFC.`3339`.FullDate(date)
+        }
+    }
+
+    @Test
+    func `a year that holds no digits is refused with the text`() {
+        #expect(throws: IETF.RFC.`3339`.DateTime.Error.invalidYear("20\u{E9}4-06-28")) {
+            try IETF.RFC.`3339`.FullDate("20\u{E9}4-06-28")
+        }
+    }
+}

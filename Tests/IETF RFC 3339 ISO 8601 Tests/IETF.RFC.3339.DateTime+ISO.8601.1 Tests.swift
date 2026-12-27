@@ -18,6 +18,18 @@
         }
 
         @Test
+        func `the leap second that ends the year 9999 has no second after it in ISO 8601`() throws {
+            let leap = try IETF.RFC.`3339`.DateTime("9999-12-31T23:59:60Z")
+
+            #expect {
+                try ISO.`8601`.`1`.DateTime(leap)
+            } throws: { error in
+                guard case .dateTime = error as? ISO.`8601`.`1`.DateTime.Conversion.Error else { return false }
+                return true
+            }
+        }
+
+        @Test
         func `convert RFC3339 To ISO8601`() throws {
             let time = try Calendar.Gregorian.Moment(
                 year: 2024,
@@ -64,7 +76,7 @@
         func `The first and last years of ISO 8601 are converted`(year: Int, month: Int, day: Int) throws {
             let iso8601 = try ISO.`8601`.`1`.DateTime(year: year, month: month, day: day)
 
-            #expect(Int(IETF.RFC.`3339`.DateTime(iso8601).time.year) == year)
+            #expect(try Int(IETF.RFC.`3339`.DateTime(iso8601).time.year) == year)
         }
 
         @Test
@@ -80,7 +92,7 @@
                 offset: ISO.`8601`.`1`.Timezone.Offset(seconds: 0)
             )
 
-            let rfc3339 = IETF.RFC.`3339`.DateTime(iso8601)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(iso8601)
 
             #expect(
                 rfc3339.time
@@ -112,7 +124,7 @@
                 offset: ISO.`8601`.`1`.Timezone.Offset(seconds: -18000)
             )
 
-            let rfc3339 = IETF.RFC.`3339`.DateTime(iso8601)
+            let rfc3339 = try IETF.RFC.`3339`.DateTime(iso8601)
 
             #expect(rfc3339.offset.seconds == -18000)
         }
@@ -134,7 +146,7 @@
             let original = try IETF.RFC.`3339`.DateTime(time: time, offset: offset)
 
             let iso8601 = try ISO.`8601`.`1`.DateTime(original)
-            let restored = IETF.RFC.`3339`.DateTime(iso8601)
+            let restored = try IETF.RFC.`3339`.DateTime(iso8601)
 
             #expect(restored.time == original.time)
             #expect(restored.offset.seconds == original.offset.seconds)

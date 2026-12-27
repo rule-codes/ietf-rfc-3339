@@ -42,3 +42,26 @@ struct `IETF.RFC.3339.Offset Parsing Tests` {
         #expect(throws: IETF.RFC.`3339`.DateTime.Error.misplacedLeapSecond(text)) { try IETF.RFC.`3339`.DateTime(text) }
     }
 }
+
+extension `IETF.RFC.3339.Offset Parsing Tests` {
+
+    @Test
+    func `every numeric offset is written as sign, hours and minutes and reads back`() throws {
+        func two(_ value: Int) -> String { value < 10 ? "0\(value)" : "\(value)" }
+        for minutes in -1439...1439 {
+            let offset = try Offset(seconds: minutes * 60)
+            let text = (minutes < 0 ? "-" : "+") + two(abs(minutes) / 60) + ":" + two(abs(minutes) % 60)
+            #expect(offset.seconds == minutes * 60)
+            #expect(offset.description == text)
+            #expect(try Offset(text) == offset)
+        }
+    }
+
+    @Test
+    func `each refusal of an offset says what is wrong`() {
+        #expect(Offset.Error.empty.description == "Offset cannot be empty")
+        #expect(Offset.Error.invalidFormat("+5").description == "Invalid offset format: '+5'")
+        #expect(Offset.Error.offsetOutOfRange(86_400).description == "Offset 86400 seconds is out of range (±23:59)")
+        #expect(Offset.Error.notWholeMinutes(30).description == "Offset 30 seconds is not a whole number of minutes")
+    }
+}

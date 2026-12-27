@@ -24,30 +24,18 @@
 
     extension IETF.RFC.`3339`.DateTime {
 
-        public init(_ iso8601: ISO.`8601`.`1`.DateTime) {
+        public init(_ iso8601: ISO.`8601`.`1`.DateTime) throws(Error) {
+            guard iso8601.offset != .utc else {
+                try self.init(iso8601.instant)
+                return
+            }
             let offset: IETF.RFC.`3339`.Offset
-            if iso8601.offset.seconds == 0 {
-                offset = .utc
-            } else {
-
-                do throws(IETF.RFC.`3339`.Offset.Error) {
-                    offset = try IETF.RFC.`3339`.Offset(seconds: iso8601.offset.seconds)
-                } catch {
-                    offset = .utc
-                }
-            }
-
-            let local = Time.Instant(
-                _unchecked: (),
-                secondsSinceUnixEpoch: iso8601.instant.seconds + Int64(offset.seconds),
-                nanosecondFraction: iso8601.instant.nanoseconds
-            )
-
-            do throws(IETF.RFC.`3339`.DateTime.Error) {
-                try self.init(time: Calendar.Gregorian.Moment(local), offset: offset)
+            do throws(IETF.RFC.`3339`.Offset.Error) {
+                offset = try IETF.RFC.`3339`.Offset(seconds: iso8601.offset.seconds)
             } catch {
-                preconditionFailure("ISO 8601 holds only the years that RFC 3339 writes")
+                throw .invalidOffset(error.description)
             }
+            try self.init(iso8601.instant, offset: offset)
         }
     }
 #endif

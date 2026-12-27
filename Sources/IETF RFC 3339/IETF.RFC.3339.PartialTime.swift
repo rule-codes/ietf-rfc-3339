@@ -125,7 +125,7 @@ extension IETF.RFC.`3339`.PartialTime {
             var digits = 0
             while let digit = reader.digit() {
                 if digits < 9 {
-                    nanoseconds = nanoseconds * 10 + digit
+                    nanoseconds = nanoseconds &* 10 &+ digit
                 }
                 digits += 1
             }
@@ -133,7 +133,7 @@ extension IETF.RFC.`3339`.PartialTime {
                 throw Error.invalidFraction("empty fraction")
             }
             while digits < 9 {
-                nanoseconds *= 10
+                nanoseconds &*= 10
                 digits += 1
             }
         }
@@ -144,12 +144,12 @@ extension IETF.RFC.`3339`.PartialTime {
     @usableFromInline
     static func reading(hour: Int, minute: Int, second: Int, nanoseconds: Int) -> Self {
         let time = Calendar.Day.Time(
-            hour: Time.Day.Hour(unchecked: Cardinal(UInt(hour))),
-            minute: Time.Hour.Minute(unchecked: Cardinal(UInt(minute))),
-            second: Time.Minute.Second(unchecked: Cardinal(UInt(Swift.min(second, 59)))),
-            millisecond: Time.Second.Millisecond(unchecked: Cardinal(UInt(nanoseconds / 1_000_000))),
-            microsecond: Time.Millisecond.Microsecond(unchecked: Cardinal(UInt(nanoseconds / 1_000 % 1_000))),
-            nanosecond: Time.Microsecond.Nanosecond(unchecked: Cardinal(UInt(nanoseconds % 1_000)))
+            hour: Time.Day.Hour(unchecked: Cardinal(UInt(bitPattern: hour))),
+            minute: Time.Hour.Minute(unchecked: Cardinal(UInt(bitPattern: minute))),
+            second: Time.Minute.Second(unchecked: Cardinal(UInt(bitPattern: Swift.min(second, 59)))),
+            millisecond: Time.Second.Millisecond(unchecked: Cardinal(UInt(bitPattern: nanoseconds / 1_000_000))),
+            microsecond: Time.Millisecond.Microsecond(unchecked: Cardinal(UInt(bitPattern: nanoseconds / 1_000 % 1_000))),
+            nanosecond: Time.Microsecond.Nanosecond(unchecked: Cardinal(UInt(bitPattern: nanoseconds % 1_000)))
         )
 
         return Self(time: time, precision: nil, isLeapSecond: second == 60)
