@@ -98,7 +98,7 @@ extension IETF.RFC.`3339`.DateTime {
         let next = second.seconds + 1
         let utc = next - Int128(offset.seconds)
         guard IETF.RFC.`3339`.FullTime.isLeapSecondPlace(after: Calendar.Day.Time(second), offset: offset),
-            Calendar.Gregorian.Moment(secondsSinceEpoch: Int(utc)).day == 1
+            Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(utc)).day == 1
         else {
             return nil
         }
@@ -221,7 +221,7 @@ extension IETF.RFC.`3339`.DateTime {
     private static func writeMoment(of value: Self, _ append: (ASCII.Code) -> Void) {
         let time =
             value.isLeapSecond
-            ? Calendar.Gregorian.Moment(secondsSinceEpoch: Int(value.time.seconds) - 1)
+            ? Calendar.Gregorian.Moment(secondsSinceEpoch: Int64(value.time.seconds) - 1)
             : value.time
 
         IETF.RFC.`3339`.FullDate.write(time.date, append)

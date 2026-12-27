@@ -117,7 +117,7 @@ extension IETF.RFC.`3339`.FullDate {
         }
 
         do throws(Calendar.Gregorian.Month.Day.Error) {
-            return try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(year), month: gregorianMonth, day: day)
+            return try Calendar.Gregorian.Date(year: Calendar.Gregorian.Year(rawValue: year), month: gregorianMonth, day: day)
         } catch {
             throw Error.invalidDay("\(day) for month \(month), year \(year)")
         }
