@@ -1,10 +1,12 @@
 # ietf-rfc-3339
 
+An independent implementation of IETF RFC 3339. Not affiliated with, endorsed by or certified by the IETF.
+
 Use this package when you read or write Internet timestamps such as 2024-11-22T14:30:00Z, as found in JSON APIs, logs and feeds.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -17,14 +19,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
-
-Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
-
-`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -69,13 +63,17 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 
 ## Left out
 
-- Two-digit years, three-digit years and years such as ":0" from old software (section 3): obsolete.
-- How a system finds its offset from UTC, by NTP, a gateway or asking the user (section 4.4): advice that code of this package cannot carry out.
-- Dates shown in the form of the reader's locality (section 5.2): advice to applications.
-- A space in place of the T (section 5.6, note): a choice of the application, which joins full-date and full-time itself; erratum 5783 calls the note unclear.
-- The units second, minute, hour and day (section 2): they belong to rule-codes/time.
-- The leap year rule as a function (section 2, appendix C): it belongs to rule-codes/calendar (`Calendar.Gregorian.isLeapYear`).
-- The day of the week (section 5.4, appendix B): it belongs to rule-codes/calendar (`Calendar.Gregorian.Date.weekday`).
-- The ISO 8601 grammar, durations and periods included (appendix A): it belongs to rule-codes/iso-8601, and the RFC calls it informational.
-- The table of leap seconds, and not writing a leap second before it is announced (section 5.7, appendix D): the table is an excerpt that ends in 1998, so obsolete; the rest is advice.
-- Sending times in UTC only, to hide the local time zone (section 7): advice; the default offset is Z.
+- Section 2: in another package: rule-codes/time has second, minute, hour and day, and rule-codes/calendar has the leap year; Z and the timestamp are shown here at sections 4.3 and 5.6
+- Section 4.1: advice that code cannot carry out. It recommends UTC and names no rule for a program; UTC is the offset of a DateTime made without one.
+- Section 4.4: advice that code cannot carry out. It tells a system with a clock in local time how to learn its offset: by NTP, through a gateway or by asking the user. A text without an offset is refused, as section 1 shows.
+- Section 5: advice that code cannot carry out. One sentence that introduces sections 5.1 to 5.8.
+- Section 5.2: advice that code cannot carry out. It asks an application to show a date in the form of the reader's locality.
+- Section 5.3: advice that code cannot carry out. It says why the format has one option only, the fraction of a second, which is shown at the rule time-secfrac.
+- Section 5.4: advice that code cannot carry out. It says why the format has no day of the week.
+- Section 5.5: advice that code cannot carry out. It says why the format is a small part of ISO 8601.
+- Section 7: advice that code cannot carry out. It leaves to a site whether it writes times in UTC only, to hide its local time zone.
+- Appendix A and the rules `date-decade`, `date-subdecade`, `date-year`, `date-wday`, `datepart-fullyear`, `datepart-wkyear`, `datespec-full`, `datespec-year`, `datespec-week`, `datespec-yday`, `date`, `time-fraction`, `time-zone`, `timespec-hour`, `timespec-base`, `time`, `iso-date-time`, `dur-week`, `duration`, `dur-second`, `dur-minute`, `dur-hour`, `dur-time`, `dur-day`, `dur-month`, `dur-year`, `dur-date`, `period-explicit`, `period-start`, `period-end` and `period`: in another package: rule-codes/iso-8601-1, by the present edition of ISO 8601, which writes a year with four digits; the RFC calls this grammar informational
+- The rules `datepart-ptyear`, `dateopt-century`, `dateopt-fullyear`, `dateopt-year`, `dateopt-month`, `dateopt-week`, `datespec-month`, `datespec-mday`, `datespec-wday`, `timeopt-hour`, `timeopt-minute`, `timespec-minute` and `timespec-second`: obsolete. Forms with a hyphen in place of a missing part. ISO 8601 dropped them in its edition of 2004.
+- Appendix B and the rule `cent`: in another package: rule-codes/calendar has the day of the week, Calendar.Gregorian.Date.weekday; cent is a variable of the sample C code and no rule of a grammar
+- Appendix C: in another package: rule-codes/calendar, Calendar.Gregorian.isLeapYear
+- Appendix D: obsolete. Its table of leap seconds is an excerpt that ends in 1998. The form 23:59:60Z and its shift by the offset are shown at section 5.7.
