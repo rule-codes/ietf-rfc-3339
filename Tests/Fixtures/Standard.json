@@ -46,6 +46,16 @@
       "code": ["IETF.RFC.3339.FullDate.init", "IETF.RFC.3339.FullDate.description"],
       "tests": ["a full-date reads and writes back", "a text that is no full-date is refused", "a year of two or three digits is refused"]
     },
+    {
+      "clauses": ["rule date-month", "rule date-mday"],
+      "code": ["IETF.RFC.3339.FullDate.init", "IETF.RFC.3339.FullDate.description"],
+      "tests": ["a full-date reads and writes back", "a text that is no full-date is refused", "the last day of every month is read and the day after it refused", "an hour, a minute or a month out of range is refused"]
+    },
+    {
+      "clauses": ["rule time-hour", "rule time-minute", "rule time-second"],
+      "code": ["IETF.RFC.3339.PartialTime.init", "IETF.RFC.3339.PartialTime.description", "IETF.RFC.3339.Offset.init"],
+      "tests": ["a partial-time reads and writes back", "a text that is no partial-time is refused", "an hour, a minute or a month out of range is refused", "every numeric offset is written as sign, hours and minutes and reads back"]
+    },
     {"clauses": ["rule partial-time"], "code": ["IETF.RFC.3339.PartialTime.init", "IETF.RFC.3339.PartialTime.description"], "tests": ["a partial-time reads and writes back", "a text that is no partial-time is refused", "a leap second of another offset is made after second 59 of any minute"]},
     {
       "clauses": ["rule time-secfrac"],
@@ -110,7 +120,7 @@
       "why": "It leaves to a site whether it writes times in UTC only, to hide its local time zone."
     },
     {
-      "clauses": ["section A", "rule date-decade", "rule date-subdecade", "rule date-year", "rule date-wday", "rule datepart-fullyear", "rule datepart-wkyear", "rule datespec-full", "rule datespec-year", "rule datespec-week", "rule datespec-yday", "rule date", "rule time-fraction", "rule time-zone", "rule timespec-hour", "rule timespec-base", "rule time", "rule iso-date-time", "rule dur-week", "rule duration", "rule dur-second", "rule dur-minute", "rule dur-hour", "rule dur-time", "rule dur-day", "rule dur-month", "rule dur-year", "rule dur-date", "rule period-explicit", "rule period-start", "rule period-end", "rule period"],
+      "clauses": ["section A", "rule date-century", "rule date-decade", "rule date-subdecade", "rule date-year", "rule date-wday", "rule date-yday", "rule date-week", "rule datepart-fullyear", "rule datepart-wkyear", "rule datespec-full", "rule datespec-year", "rule datespec-week", "rule datespec-yday", "rule date", "rule time-fraction", "rule time-zone", "rule timespec-hour", "rule timespec-base", "rule time", "rule iso-date-time", "rule dur-week", "rule duration", "rule dur-second", "rule dur-minute", "rule dur-hour", "rule dur-time", "rule dur-day", "rule dur-month", "rule dur-year", "rule dur-date", "rule period-explicit", "rule period-start", "rule period-end", "rule period"],
       "reason": "another package",
       "package": "rule-codes/iso-8601-1, by the present edition of ISO 8601, which writes a year with four digits; the RFC calls this grammar informational"
     },
@@ -120,9 +130,9 @@
       "why": "Forms with a hyphen in place of a missing part. ISO 8601 dropped them in its edition of 2004."
     },
     {
-      "clauses": ["section B", "rule cent"],
+      "clauses": ["section B"],
       "reason": "another package",
-      "package": "rule-codes/calendar has the day of the week, Calendar.Gregorian.Date.weekday; cent is a variable of the sample C code and no rule of a grammar"
+      "package": "rule-codes/calendar has the day of the week, Calendar.Gregorian.Date.weekday"
     },
     {
       "clauses": ["section C"],
