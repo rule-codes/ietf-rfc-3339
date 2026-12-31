@@ -1,17 +1,17 @@
 [
   {
     "place": "Sources/IETF RFC 3339/IETF.RFC.3339.DateTime.swift instant call",
-    "digest": "99c0d94a007b26f0-4bab31c00b4871ac",
+    "digest": "99c0d94a007b26f0-075c38f8be0adea1",
     "claim": "safe",
     "reason": "Time.Instant asks for a nanosecondFraction from 0 up to 1_000_000_000. The argument is an unsigned number taken modulo 1_000_000_000 in this call, so it lies in that range, and Int32 holds it unchanged. secondsSinceUnixEpoch takes every Int64.",
-    "writer": 10116
+    "writer": 11714
   },
   {
     "place": "Sources/IETF RFC 3339/IETF.RFC.3339.Reader.swift write call",
-    "digest": "401614386be2b1c1-4334da2825e2f939",
+    "digest": "401614386be2b1c1-35fdd4ffcf76908a",
     "claim": "safe",
     "reason": "ASCII.Code asks for a byte below 0x80. The argument is 0x30 plus a magnitude taken modulo 10 in this call, so it lies from 0x30 up to 0x39.",
-    "writer": 10116
+    "writer": 11714
   },
   {
     "place": "Sources/IETF RFC 3339 ISO 8601/IETF.RFC.3339.DateTime+ISO.8601.1.swift ISO.`8601`.`1`.DateTime.init unrun",
