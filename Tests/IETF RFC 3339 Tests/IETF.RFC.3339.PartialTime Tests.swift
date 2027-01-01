@@ -4,7 +4,10 @@ import Testing
 @Suite
 struct `IETF.RFC.3339.PartialTime Tests` {
 
-    @Test(arguments: ["23:20:50.52", "00:00:00", "23:59:59", "23:59:60", "09:59:60", "05:29:60", "12:00:60"])
+    @Test(
+        .tags(.`rule time-hour`, .`rule time-minute`, .`rule time-second`, .`rule partial-time`, .`rule time-secfrac`),
+        arguments: ["23:20:50.52", "00:00:00", "23:59:59", "23:59:60", "09:59:60", "05:29:60", "12:00:60"]
+    )
     func `a partial-time reads and writes back`(text: String) throws {
         let value = try IETF.RFC.`3339`.PartialTime(text)
         #expect(value.description == text)
@@ -19,14 +22,17 @@ struct `IETF.RFC.3339.PartialTime Tests` {
         #expect(codes.map(\.byte) == [Byte](utf8: text))
     }
 
-    @Test(arguments: ["24:00:00", "23:20", "23:20:50Z", "23:20:50.", "1:20:50", "23:20:61", ""])
+    @Test(
+        .tags(.`rule time-hour`, .`rule time-minute`, .`rule time-second`, .`rule partial-time`, .`rule time-secfrac`),
+        arguments: ["24:00:00", "23:20", "23:20:50Z", "23:20:50.", "1:20:50", "23:20:61", ""]
+    )
     func `a text that is no partial-time is refused`(text: String) {
         #expect(throws: IETF.RFC.`3339`.DateTime.Error.self) {
             try IETF.RFC.`3339`.PartialTime(text)
         }
     }
 
-    @Test
+    @Test(.tags(.`rule partial-time`))
     func `a leap second of another offset is made after second 59 of any minute`() throws {
         let before = try IETF.RFC.`3339`.PartialTime("05:29:59")
         let leap = try IETF.RFC.`3339`.PartialTime(leapSecondAfter: before.time)
@@ -88,7 +94,7 @@ extension `IETF.RFC.3339.PartialTime Tests` {
         #expect(value.description == text)
     }
 
-    @Test
+    @Test(.tags(.`rule time-secfrac`))
     func `each precision from 0 to 9 writes that many digits, cut and not rounded`() throws {
         let time = try IETF.RFC.`3339`.PartialTime("09:08:07.987654321").time
         let digits = "987654321"

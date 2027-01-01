@@ -22,7 +22,7 @@ struct `IETF.RFC.3339.Offset Parsing Tests` {
         #expect(Offset(rawValue: text) == offset)
     }
 
-    @Test(arguments: ["ZZ", "+05:3", "05:300", "+0530", "+05-30", "+24:00", "+05:60", "+05:300", "+05:30Z", "+0\u{E9}:30"])
+    @Test(.tags(.`rule time-numoffset`, .`rule time-offset`), arguments: ["ZZ", "+05:3", "05:300", "+0530", "+05-30", "+24:00", "+05:60", "+05:300", "+05:30Z", "+0\u{E9}:30"])
     func `text that is not an offset, or goes on after one, is refused with the text`(text: String) {
         #expect(throws: Offset.Error.invalidFormat(text)) { try Offset(text) }
         #expect(throws: Offset.Error.invalidFormat(text)) { try Offset(ascii: Self.bytes(text)) }
@@ -45,7 +45,7 @@ struct `IETF.RFC.3339.Offset Parsing Tests` {
 
 extension `IETF.RFC.3339.Offset Parsing Tests` {
 
-    @Test
+    @Test(.tags(.`section 4.2`, .`rule time-hour`, .`rule time-minute`, .`rule time-second`, .`rule time-numoffset`, .`rule time-offset`))
     func `every numeric offset is written as sign, hours and minutes and reads back`() throws {
         func two(_ value: Int) -> String { value < 10 ? "0\(value)" : "\(value)" }
         for minutes in -1439...1439 {

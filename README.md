@@ -8,6 +8,8 @@ Class: standard.
 
 Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
+Besides its own tests, this package is covered by the public test data of test262.
+
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-3339", branch: "main")`
@@ -72,8 +74,8 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - Section 5.4: advice that code cannot carry out. It says why the format has no day of the week.
 - Section 5.5: advice that code cannot carry out. It says why the format is a small part of ISO 8601.
 - Section 7: advice that code cannot carry out. It leaves to a site whether it writes times in UTC only, to hide its local time zone.
-- Appendix A and the rules `date-decade`, `date-subdecade`, `date-year`, `date-wday`, `datepart-fullyear`, `datepart-wkyear`, `datespec-full`, `datespec-year`, `datespec-week`, `datespec-yday`, `date`, `time-fraction`, `time-zone`, `timespec-hour`, `timespec-base`, `time`, `iso-date-time`, `dur-week`, `duration`, `dur-second`, `dur-minute`, `dur-hour`, `dur-time`, `dur-day`, `dur-month`, `dur-year`, `dur-date`, `period-explicit`, `period-start`, `period-end` and `period`: in another package: rule-codes/iso-8601-1, by the present edition of ISO 8601, which writes a year with four digits; the RFC calls this grammar informational
+- Appendix A and the rules `date-century`, `date-decade`, `date-subdecade`, `date-year`, `date-wday`, `date-yday`, `date-week`, `datepart-fullyear`, `datepart-wkyear`, `datespec-full`, `datespec-year`, `datespec-week`, `datespec-yday`, `date`, `time-fraction`, `time-zone`, `timespec-hour`, `timespec-base`, `time`, `iso-date-time`, `dur-week`, `duration`, `dur-second`, `dur-minute`, `dur-hour`, `dur-time`, `dur-day`, `dur-month`, `dur-year`, `dur-date`, `period-explicit`, `period-start`, `period-end` and `period`: in another package: rule-codes/iso-8601-1, by the present edition of ISO 8601, which writes a year with four digits; the RFC calls this grammar informational
 - The rules `datepart-ptyear`, `dateopt-century`, `dateopt-fullyear`, `dateopt-year`, `dateopt-month`, `dateopt-week`, `datespec-month`, `datespec-mday`, `datespec-wday`, `timeopt-hour`, `timeopt-minute`, `timespec-minute` and `timespec-second`: obsolete. Forms with a hyphen in place of a missing part. ISO 8601 dropped them in its edition of 2004.
-- Appendix B and the rule `cent`: in another package: rule-codes/calendar has the day of the week, Calendar.Gregorian.Date.weekday; cent is a variable of the sample C code and no rule of a grammar
+- Appendix B: in another package: rule-codes/calendar has the day of the week, Calendar.Gregorian.Date.weekday
 - Appendix C: in another package: rule-codes/calendar, Calendar.Gregorian.isLeapYear
 - Appendix D: obsolete. Its table of leap seconds is an excerpt that ends in 1998. The form 23:59:60Z and its shift by the offset are shown at section 5.7.

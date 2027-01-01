@@ -5,7 +5,7 @@ import Testing
 extension `IETF.RFC.3339.DateTime Tests`.Test {
     @Suite
     struct `Serialization Totality` {
-        @Test(arguments: [-1, 10_000, 12_345])
+        @Test(.tags(.`section 1`), arguments: [-1, 10_000, 12_345])
         func `A local year outside 0 to 9999 is refused`(year: Int) throws {
             let time = try Calendar.Gregorian.Moment(year: year, month: 1, day: 2, hour: 3, minute: 4, second: 5)
 
@@ -14,7 +14,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             }
         }
 
-        @Test(arguments: [(0, "0000-01-02T03:04:05Z"), (9999, "9999-01-02T03:04:05Z")])
+        @Test(.tags(.`section 1`, .`section 3`), arguments: [(0, "0000-01-02T03:04:05Z"), (9999, "9999-01-02T03:04:05Z")])
         func `The years 0 and 9999 are written and read back`(year: Int, text: String) throws {
             let time = try Calendar.Gregorian.Moment(year: year, month: 1, day: 2, hour: 3, minute: 4, second: 5)
             let wire = String(try IETF.RFC.`3339`.DateTime(time: time, offset: .utc))

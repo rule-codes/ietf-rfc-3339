@@ -6,20 +6,23 @@ import Time
 extension `IETF.RFC.3339.DateTime Tests`.Test {
     @Suite
     struct `Leap Second Offset` {
-        @Test(arguments: [
-            "1990-12-31T23:59:60Z",
-            "1990-12-31T15:59:60-08:00",
-            "1991-01-01T00:59:60+01:00",
-            "2015-07-01T08:59:60+09:00",
-            "2015-06-30T23:59:60Z",
-            "1993-03-31T23:59:60Z",
-            "1993-09-30T23:59:60Z",
-            "1990-12-31T23:59:60-00:00",
-            "1990-12-31T23:59:60.5Z",
-            "1990-12-31T23:59:60.123456789+00:00",
-            "0000-01-01T00:59:60+01:00",
-            "9999-12-31T23:59:60Z",
-        ])
+        @Test(
+            .tags(.`section 5.7`, .`section 5.8`),
+            arguments: [
+                "1990-12-31T23:59:60Z",
+                "1990-12-31T15:59:60-08:00",
+                "1991-01-01T00:59:60+01:00",
+                "2015-07-01T08:59:60+09:00",
+                "2015-06-30T23:59:60Z",
+                "1993-03-31T23:59:60Z",
+                "1993-09-30T23:59:60Z",
+                "1990-12-31T23:59:60-00:00",
+                "1990-12-31T23:59:60.5Z",
+                "1990-12-31T23:59:60.123456789+00:00",
+                "0000-01-01T00:59:60+01:00",
+                "9999-12-31T23:59:60Z",
+            ]
+        )
         func `a leap second is read and written back as second 60`(input: String) throws {
             let dateTime = try IETF.RFC.`3339`.DateTime(input)
 
@@ -27,14 +30,17 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             #expect(dateTime.description == input)
         }
 
-        @Test(arguments: [
-            "1990-12-31T12:00:60Z",
-            "1990-12-30T23:59:60Z",
-            "1990-12-31T23:58:60Z",
-            "1990-12-31T23:59:60+01:00",
-            "1990-12-31T15:59:60Z",
-            "1991-01-01T23:59:60Z",
-        ])
+        @Test(
+            .tags(.`section 5.7`),
+            arguments: [
+                "1990-12-31T12:00:60Z",
+                "1990-12-30T23:59:60Z",
+                "1990-12-31T23:58:60Z",
+                "1990-12-31T23:59:60+01:00",
+                "1990-12-31T15:59:60Z",
+                "1991-01-01T23:59:60Z",
+            ]
+        )
         func `a leap second is refused away from the end of a month in UTC`(input: String) {
             #expect(throws: IETF.RFC.`3339`.DateTime.Error.misplacedLeapSecond(input)) {
                 _ = try IETF.RFC.`3339`.DateTime(input)

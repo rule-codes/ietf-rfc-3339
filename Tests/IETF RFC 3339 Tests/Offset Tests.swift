@@ -72,7 +72,7 @@ extension `IETF.RFC.3339.Offset Tests`.Test {
             #expect(offset.isUTC)
         }
 
-        @Test
+        @Test(.tags(.`section 4.3`))
         func `UTC and unknown local offset are different`() {
             let utc = IETF.RFC.`3339`.Offset.utc
             let unknown = IETF.RFC.`3339`.Offset.unknownLocalOffset

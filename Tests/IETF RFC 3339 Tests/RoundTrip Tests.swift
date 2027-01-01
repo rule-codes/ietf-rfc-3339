@@ -6,7 +6,7 @@ import Testing
 extension `IETF.RFC.3339.DateTime Tests`.Test {
     @Suite
     struct `Round Trip` {
-        @Test
+        @Test(.tags(.`section 5.6`, .`rule date-time`))
         func `Round-trip: parse then format`() throws {
             let original = "1985-04-12T23:20:50.52Z"
             let dt = try IETF.RFC.`3339`.DateTime(original)
@@ -51,7 +51,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             #expect(dt.offset == dt2.offset)
         }
 
-        @Test
+        @Test(.tags(.`section 5.6`, .`rule date-time`))
         func `Round-trip with different case`() throws {
 
             let input = "2024-11-22t14:30:00z"

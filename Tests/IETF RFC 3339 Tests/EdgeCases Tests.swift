@@ -64,7 +64,7 @@ extension `IETF.RFC.3339.DateTime Tests`.Test {
             #expect(dt.time.day == 30)
         }
 
-        @Test
+        @Test(.tags(.`section 5.7`))
         func `Negative leap second (second=58)`() throws {
 
             let input = "2024-06-30T23:59:58Z"

@@ -34,7 +34,7 @@ extension `IETF.RFC.3339.DateTime Tests` {
             #expect(viaASCII == viaBinary)
         }
 
-        @Test
+        @Test(.tags(.`section 5.6`, .`rule date-time`))
         func `ASCII verb output equals Binary witness output with explicit precision`() throws {
 
             let time = try Calendar.Gregorian.Moment(

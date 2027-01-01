@@ -4,9 +4,12 @@ import Testing
 @Suite
 struct `IETF.RFC.3339.FullTime Tests` {
 
-    @Test(arguments: [
-        "16:39:57-08:00", "12:00:27.87+00:20", "23:20:50.52Z", "23:59:60Z", "15:59:60-08:00", "00:19:60+00:20",
-    ])
+    @Test(
+        .tags(.`rule full-time`),
+        arguments: [
+            "16:39:57-08:00", "12:00:27.87+00:20", "23:20:50.52Z", "23:59:60Z", "15:59:60-08:00", "00:19:60+00:20",
+        ]
+    )
     func `a full-time reads and writes back`(text: String) throws {
         let value = try IETF.RFC.`3339`.FullTime(text)
         #expect(value.description == text)
@@ -17,14 +20,14 @@ struct `IETF.RFC.3339.FullTime Tests` {
         #expect(bytes == [Byte](utf8: text))
     }
 
-    @Test(arguments: ["24:00:00Z", "23:20Z", "23:20:50", "23:20:50Zx", "23:20:50+24:00", "15:59:60Z"])
+    @Test(.tags(.`rule full-time`), arguments: ["24:00:00Z", "23:20Z", "23:20:50", "23:20:50Zx", "23:20:50+24:00", "15:59:60Z"])
     func `a text that is no full-time is refused`(text: String) {
         #expect(throws: IETF.RFC.`3339`.DateTime.Error.self) {
             try IETF.RFC.`3339`.FullTime(text)
         }
     }
 
-    @Test
+    @Test(.tags(.`section 5.7`))
     func `a leap second stands only at 23:59:60 UTC`() throws {
         let time = try IETF.RFC.`3339`.PartialTime("23:59:59").time
         let leap = try IETF.RFC.`3339`.FullTime(leapSecondAfter: time)

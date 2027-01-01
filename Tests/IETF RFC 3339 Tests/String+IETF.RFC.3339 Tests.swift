@@ -67,7 +67,7 @@ extension `String Tests`.Test {
             }
         }
 
-        @Test
+        @Test(.tags(.`section 1`))
         func `String extension: isValid for various invalid formats`() {
             let invalidTimestamps = [
                 "",
