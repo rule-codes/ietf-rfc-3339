@@ -8,7 +8,7 @@ struct `IETF.RFC.3339.DateTime.Error Tests` {
     @Test(arguments: ["", "2024-01-01T00:00:00"])
     func `a text shorter than the shortest date-time is refused with the text`(text: String) {
         #expect(throws: DateTime.Error.invalidFormat(text)) { try DateTime(text) }
-        #expect(throws: DateTime.Error.invalidFormat(text)) { try DateTime(ascii: [Byte](utf8: text)) }
+        #expect(throws: DateTime.Error.invalidFormat(text)) { try DateTime(ascii: text) }
         #expect(DateTime(rawValue: text) == nil)
     }
 

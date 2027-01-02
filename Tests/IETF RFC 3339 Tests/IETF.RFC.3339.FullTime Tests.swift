@@ -13,7 +13,7 @@ struct `IETF.RFC.3339.FullTime Tests` {
     func `a full-time reads and writes back`(text: String) throws {
         let value = try IETF.RFC.`3339`.FullTime(text)
         #expect(value.description == text)
-        #expect(try IETF.RFC.`3339`.FullTime(ascii: [Byte](utf8: text)) == value)
+        #expect(try IETF.RFC.`3339`.FullTime(ascii: text) == value)
 
         var bytes: [Byte] = []
         IETF.RFC.`3339`.FullTime.serialize(value, into: &bytes)

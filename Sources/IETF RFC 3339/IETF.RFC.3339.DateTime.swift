@@ -136,7 +136,7 @@ extension IETF.RFC.`3339`.DateTime: ASCII.Parseable {
         guard string.utf8.count >= 20 else {
             throw Error.invalidFormat(String(string))
         }
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string)
     }
 
     @inlinable

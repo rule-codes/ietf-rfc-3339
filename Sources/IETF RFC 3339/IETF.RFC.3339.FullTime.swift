@@ -53,7 +53,7 @@ extension IETF.RFC.`3339`.FullTime: ASCII.Parseable {
 
     @inlinable
     public init(_ string: some StringProtocol) throws(Error) {
-        try self.init(ascii: string.utf8.lazy.map(Byte.init(bitPattern:)))
+        try self.init(ascii: string)
     }
 
     @inlinable

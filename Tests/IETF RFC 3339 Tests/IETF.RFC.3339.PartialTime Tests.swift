@@ -11,7 +11,7 @@ struct `IETF.RFC.3339.PartialTime Tests` {
     func `a partial-time reads and writes back`(text: String) throws {
         let value = try IETF.RFC.`3339`.PartialTime(text)
         #expect(value.description == text)
-        #expect(try IETF.RFC.`3339`.PartialTime(ascii: [Byte](utf8: text)) == value)
+        #expect(try IETF.RFC.`3339`.PartialTime(ascii: text) == value)
 
         var bytes: [Byte] = []
         IETF.RFC.`3339`.PartialTime.serialize(value, into: &bytes)
